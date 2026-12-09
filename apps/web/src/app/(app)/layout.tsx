@@ -25,20 +25,20 @@ export default async function AppLayout({ children }: { children: ReactNode }) {
     <div className={styles.shell}>
       <header className={styles.header}>
         <div className={styles.topBar}>
-          <div className={styles.topBarLeft}>
-            <Link href="/dashboard" className={styles.brand}>
-              <span className={styles.brandMark} aria-hidden="true">
-                W
-              </span>
-              <span className={styles.brandName}>Wealthspace</span>
-            </Link>
-            <SpaceSwitcher spaces={navSpaces} activeSpaceId={activeSpaceId} />
+          <Link href="/dashboard" className={styles.brand}>
+            <span className={styles.brandMark} aria-hidden="true">
+              W
+            </span>
+            <span className={styles.brandName}>Wealthspace</span>
+          </Link>
+          <div className={styles.topBarNav}>
+            <SpaceContextNav spaces={navSpaces} activeSpaceId={activeSpaceId} />
           </div>
           <div className={styles.topBarRight}>
+            <SpaceSwitcher spaces={navSpaces} activeSpaceId={activeSpaceId} />
             <ProfileMenu displayName={user.displayName} email={user.email} />
           </div>
         </div>
-        <SpaceContextNav spaces={navSpaces} activeSpaceId={activeSpaceId} />
       </header>
       <main className={styles.main} id="main-content">
         {children}

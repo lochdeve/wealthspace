@@ -71,7 +71,8 @@
 .menu {
   position: absolute;
   top: calc(100% + var(--ws-space-2));
-  left: 0;
+  right: 0;
+  left: auto;
   z-index: 40;
   min-width: 16rem;
   padding: var(--ws-space-2);
