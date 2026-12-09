@@ -8,27 +8,23 @@ export type ApiRequestOptions = Omit<RequestInit, 'body'> & {
   cookieHeader?: string;
 };
 
-async function resolveApiBaseUrl(): Promise<string> {
+function resolveApiBaseUrl(): string {
   if (typeof window !== 'undefined') {
+    // Browser: same-origin proxy (/api/v1 → backend), keeps the session cookie first-party.
     return getPublicApiBaseUrl();
   }
-  try {
-    const { headers } = await import('next/headers');
-    const headerStore = await headers();
-    const host = headerStore.get('x-forwarded-host') ?? headerStore.get('host');
-    if (host) {
-      const proto = headerStore.get('x-forwarded-proto')?.split(',')[0]?.trim() ?? 'https';
-      return `${proto}://${host}`.replace(/\/$/, '');
-    }
-  } catch {
-    /* no request context */
+  // Server (RSC / Server Actions): call the backend directly to avoid self-proxy hops
+  // and Vercel deployment protection. The session cookie is forwarded via cookieHeader.
+  const proxyTarget = process.env.API_PROXY_TARGET?.trim();
+  if (proxyTarget) {
+    return proxyTarget.replace(/\/$/, '');
   }
   return getServerApiBaseUrl();
 }
 
-async function buildApiUrl(path: string): Promise<string> {
+function buildApiUrl(path: string): string {
   const normalized = path.startsWith('/') ? path : `/${path}`;
-  const base = await resolveApiBaseUrl();
+  const base = resolveApiBaseUrl();
   return new URL(`/api/v1${normalized}`, `${base}/`).href;
 }
 
@@ -57,7 +53,7 @@ export async function apiRequest<T>(path: string, options: ApiRequestOptions = {
     headers.set('Cookie', cookieHeader);
   }
 
-  const response = await fetch(await buildApiUrl(path), {
+  const response = await fetch(buildApiUrl(path), {
     ...init,
     headers,
     body: serialized,
