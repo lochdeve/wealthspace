@@ -23,6 +23,17 @@
   line-height: var(--ws-leading-normal);
 }
 
+/* Inline links inside descriptive paragraphs keep their affordance. */
+.lead a {
+  color: var(--ws-brand);
+  font-weight: var(--ws-weight-medium);
+}
+
+.lead a:hover {
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
 /* Section finance nav → horizontally scrollable chips (no underlined links). */
 .nav {
   display: flex;

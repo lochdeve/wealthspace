@@ -1,30 +1,39 @@
 .form {
   display: flex;
   flex-direction: column;
-  gap: 1rem;
+  gap: var(--ws-space-4);
   width: 100%;
   max-width: 24rem;
+  padding: var(--ws-space-6);
+  border: 1px solid var(--ws-border);
+  border-radius: var(--ws-radius-lg);
+  background: var(--ws-surface-elevated);
+  box-shadow: var(--ws-shadow-lg);
 }
 
 .title {
-  font-size: 1.5rem;
-  font-weight: 600;
-  margin: 0 0 0.25rem;
+  font-size: var(--ws-text-2xl);
+  font-weight: var(--ws-weight-semibold);
+  letter-spacing: -0.01em;
+  margin: 0 0 var(--ws-space-1);
 }
 
 .footer {
-  font-size: 0.875rem;
-  margin: 0.5rem 0 0;
+  font-size: var(--ws-text-sm);
+  color: var(--ws-text-secondary);
+  margin: var(--ws-space-2) 0 0;
 }
 
 .footer a {
+  color: var(--ws-brand);
+  font-weight: var(--ws-weight-medium);
   text-decoration: underline;
   text-underline-offset: 2px;
 }
 
 .timezoneRow {
   display: flex;
-  gap: 0.5rem;
+  gap: var(--ws-space-2);
   align-items: stretch;
 }
 
