@@ -1,9 +1,9 @@
-import Link from 'next/link';
 import { getSessionCookieHeader, requireUser } from '@/lib/auth/session.server';
 import { rethrowUnlessSpaceFound } from '@/lib/api/page-errors.server';
 import { getSpaceWithCookie } from '@/lib/api/spaces';
 import { CreateAccountForm } from '@/components/finance/create-account-form';
 import { SyncActiveSpace } from '@/components/spaces/sync-active-space';
+import { BackLink } from '@/components/ui/back-link';
 import styles from '@/app/(app)/app-pages.module.css';
 
 type PageProps = {
@@ -28,6 +28,7 @@ export default async function NewAccountPage({ params }: PageProps) {
   return (
     <article aria-labelledby="new-account-title">
       <SyncActiveSpace spaceId={space.id} />
+      <BackLink href={`/spaces/${spaceId}/accounts`}>Cuentas</BackLink>
       <header className={styles.pageHeader}>
         <div>
           <h1 id="new-account-title" className={styles.title}>
@@ -35,7 +36,6 @@ export default async function NewAccountPage({ params }: PageProps) {
           </h1>
           <p className={styles.lead}>Moneda fija tras la creación.</p>
         </div>
-        <Link href={`/spaces/${spaceId}/accounts`}>← Cuentas</Link>
       </header>
       <CreateAccountForm spaceId={spaceId} defaultCurrency={space.displayCurrency ?? 'EUR'} />
     </article>

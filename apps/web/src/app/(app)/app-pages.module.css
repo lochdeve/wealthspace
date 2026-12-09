@@ -69,6 +69,14 @@
   box-shadow: 0 0 0 3px color-mix(in srgb, var(--ws-brand) 35%, transparent);
 }
 
+/* Neutral container for header actions built from kit buttons. */
+.headerActions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--ws-space-2);
+}
+
 /* Header action links styled as pill buttons (no underline). */
 .pageHeaderActions {
   display: flex;

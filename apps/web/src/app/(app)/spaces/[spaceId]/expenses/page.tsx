@@ -6,9 +6,9 @@ import { getSpaceWithCookie } from '@/lib/api/spaces';
 import { listSharedExpensesWithCookie } from '@/lib/api/shared-expenses';
 import { SharedExpensesListPanel } from '@/components/finance/shared-expenses-list-panel';
 import { individualExpenseHref, sharedExpenseHref } from '@/lib/finance/routes';
-import { SpaceFinanceNav } from '@/components/finance/space-finance-nav';
 import { SyncActiveSpace } from '@/components/spaces/sync-active-space';
 import styles from '@/app/(app)/app-pages.module.css';
+import ui from '@/components/ui/ui.module.css';
 
 type PageProps = {
   params: Promise<{ spaceId: string }>;
@@ -49,15 +49,19 @@ export default async function SharedExpensesPage({ params, searchParams }: PageP
           <h1 id="shared-expenses-page-title" className={styles.title}>
             Gastos compartidos
           </h1>
-          <p className={styles.lead}>{space.name}</p>
+          <p className={styles.lead}>
+            Reparto entre miembros. El gasto individual (sin deudas) está en Movimientos.
+          </p>
         </div>
-        <nav className={styles.pageHeaderActions} aria-label="Acciones">
-          <Link href={sharedExpenseHref(spaceId)}>Registrar gasto</Link>
-          <Link href={individualExpenseHref(spaceId)}>Gasto individual</Link>
-          <Link href={`/spaces/${spaceId}`}>← Espacio</Link>
-        </nav>
+        <div className={styles.headerActions}>
+          <Link className={ui.button} href={sharedExpenseHref(spaceId)}>
+            Registrar gasto
+          </Link>
+          <Link className={ui.buttonSecondary} href={individualExpenseHref(spaceId)}>
+            Gasto individual
+          </Link>
+        </div>
       </header>
-      <SpaceFinanceNav spaceId={spaceId} spaceType={space.type} />
       <SharedExpensesListPanel
         spaceId={spaceId}
         expenses={expenses}

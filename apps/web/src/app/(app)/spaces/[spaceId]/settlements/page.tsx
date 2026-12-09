@@ -7,10 +7,10 @@ import { listSpaceMembersWithCookie } from '@/lib/api/memberships';
 import { getSpaceWithCookie } from '@/lib/api/spaces';
 import { listSettlementsWithCookie } from '@/lib/api/settlements';
 import { SettlementsListPanel } from '@/components/finance/settlements-list-panel';
-import { SpaceFinanceNav } from '@/components/finance/space-finance-nav';
-import { registerSettlementHref, spaceBalancesHref } from '@/lib/finance/routes';
+import { registerSettlementHref } from '@/lib/finance/routes';
 import { SyncActiveSpace } from '@/components/spaces/sync-active-space';
 import styles from '@/app/(app)/app-pages.module.css';
+import ui from '@/components/ui/ui.module.css';
 
 type PageProps = {
   params: Promise<{ spaceId: string }>;
@@ -53,15 +53,14 @@ export default async function SettlementsPage({ params, searchParams }: PageProp
           <h1 id="settlements-page-title" className={styles.title}>
             Liquidaciones
           </h1>
-          <p className={styles.lead}>{space.name}</p>
+          <p className={styles.lead}>Pagos anotados entre miembros (parciales o completos).</p>
         </div>
-        <nav className={styles.pageHeaderActions} aria-label="Acciones">
-          <Link href={registerSettlementHref(spaceId)}>Registrar pago</Link>
-          <Link href={spaceBalancesHref(spaceId)}>Saldos</Link>
-          <Link href={`/spaces/${spaceId}`}>← Espacio</Link>
-        </nav>
+        <div className={styles.headerActions}>
+          <Link className={ui.button} href={registerSettlementHref(spaceId)}>
+            Registrar pago
+          </Link>
+        </div>
       </header>
-      <SpaceFinanceNav spaceId={spaceId} spaceType={space.type} />
       <SettlementsListPanel
         spaceId={spaceId}
         settlements={settlements}

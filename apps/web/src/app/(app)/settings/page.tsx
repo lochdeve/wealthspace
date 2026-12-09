@@ -1,6 +1,6 @@
-import Link from 'next/link';
 import { EditProfileForm } from '@/components/settings/edit-profile-form';
 import { getSessionCookieHeader, requireUser } from '@/lib/auth/session.server';
+import { BackLink } from '@/components/ui/back-link';
 import styles from '@/app/(app)/app-pages.module.css';
 
 export default async function SettingsPage() {
@@ -12,6 +12,7 @@ export default async function SettingsPage() {
 
   return (
     <section aria-labelledby="settings-title">
+      <BackLink href="/dashboard">Panel</BackLink>
       <header className={styles.pageHeader}>
         <div>
           <h1 id="settings-title" className={styles.title}>
@@ -21,9 +22,6 @@ export default async function SettingsPage() {
             Tu nombre visible y zona horaria se usan en la app y en los informes mensuales.
           </p>
         </div>
-        <nav className={styles.pageHeaderActions} aria-label="Acciones">
-          <Link href="/dashboard">← Panel</Link>
-        </nav>
       </header>
       <EditProfileForm initial={user} />
     </section>

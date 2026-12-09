@@ -23,7 +23,21 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
+  flex-wrap: wrap;
+  gap: var(--ws-space-3) var(--ws-space-4);
+}
+
+.topBarLeft {
+  display: flex;
+  align-items: center;
   gap: var(--ws-space-4);
+  min-width: 0;
+}
+
+.topBarRight {
+  display: flex;
+  align-items: center;
+  gap: var(--ws-space-2);
 }
 
 .brand {
@@ -41,6 +55,7 @@
   place-items: center;
   width: 1.75rem;
   height: 1.75rem;
+  flex: none;
   border-radius: var(--ws-radius-sm);
   background: var(--ws-brand);
   color: var(--ws-brand-contrast);
@@ -48,34 +63,18 @@
   font-weight: var(--ws-weight-bold);
 }
 
-.headerActions {
-  display: flex;
-  align-items: center;
-  gap: var(--ws-space-3);
-}
-
-.userLabel {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--ws-space-2);
-  font-size: var(--ws-text-sm);
-  font-weight: var(--ws-weight-medium);
-  color: var(--ws-text-secondary);
-  max-width: 10rem;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.nav {
+/* Contextual section nav for the active space. */
+.contextNav {
   display: flex;
   align-items: center;
   gap: var(--ws-space-1);
   overflow-x: auto;
   scrollbar-width: none;
+  padding-top: var(--ws-space-1);
+  border-top: 1px solid var(--ws-border);
 }
 
-.nav::-webkit-scrollbar {
+.contextNav::-webkit-scrollbar {
   display: none;
 }
 
@@ -87,11 +86,13 @@
   padding: var(--ws-space-6) var(--ws-space-5) var(--ws-space-8);
 }
 
-@media (max-width: 40rem) {
-  .userLabel {
+@media (max-width: 30rem) {
+  .brandName {
     display: none;
   }
+}
 
+@media (max-width: 40rem) {
   .main {
     padding: var(--ws-space-5) var(--ws-space-4) var(--ws-space-7);
   }

@@ -11,7 +11,9 @@ import { AccountTransactionsList } from '@/components/finance/account-transactio
 import { formatMoneyAmount } from '@/lib/finance/format-money';
 import { spaceTransactionsHref } from '@/lib/finance/routes';
 import { SyncActiveSpace } from '@/components/spaces/sync-active-space';
+import { BackLink } from '@/components/ui/back-link';
 import styles from '@/app/(app)/app-pages.module.css';
+import ui from '@/components/ui/ui.module.css';
 import financeStyles from '@/components/finance/finance-forms.module.css';
 
 type PageProps = {
@@ -69,6 +71,7 @@ export default async function AccountDetailPage({ params }: PageProps) {
   return (
     <article aria-labelledby="account-detail-title">
       <SyncActiveSpace spaceId={space.id} />
+      <BackLink href={`/spaces/${spaceId}/accounts`}>Cuentas</BackLink>
       <header className={styles.pageHeader}>
         <div>
           <p className={styles.badge}>{account.currency}</p>
@@ -83,12 +86,14 @@ export default async function AccountDetailPage({ params }: PageProps) {
             {account.archivedAt ? ' · Archivada' : ''}
           </p>
         </div>
-        <nav className={styles.pageHeaderActions} aria-label="Acciones">
-          <Link href={spaceTransactionsHref(spaceId, { accountId })}>Historial de la cuenta</Link>
-          <Link href={spaceTransactionsHref(spaceId)}>Movimientos del espacio</Link>
-          <Link href={`/spaces/${spaceId}/categories`}>Categorías</Link>
-          <Link href={`/spaces/${spaceId}/accounts`}>← Cuentas</Link>
-        </nav>
+        <div className={styles.headerActions}>
+          <Link
+            className={ui.buttonSecondary}
+            href={spaceTransactionsHref(spaceId, { accountId })}
+          >
+            Historial de la cuenta
+          </Link>
+        </div>
       </header>
 
       <AccountDetailOperations

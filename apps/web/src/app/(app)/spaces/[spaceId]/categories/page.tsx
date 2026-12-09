@@ -1,4 +1,3 @@
-import Link from 'next/link';
 import { getSessionCookieHeader, requireUser } from '@/lib/auth/session.server';
 import { rethrowUnlessSpaceFound } from '@/lib/api/page-errors.server';
 import { listCategoriesWithCookie } from '@/lib/api/categories';
@@ -41,9 +40,6 @@ export default async function SpaceCategoriesPage({ params }: PageProps) {
             Créalas aquí y elige la categoría al registrar ingresos o gastos.
           </p>
         </div>
-        <nav className={styles.pageHeaderActions} aria-label="Acciones">
-          <Link href={`/spaces/${spaceId}/accounts`}>← Cuentas</Link>
-        </nav>
       </header>
 
       <div className={styles.stack}>

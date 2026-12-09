@@ -1,7 +1,6 @@
 import Link from 'next/link';
 import { BudgetList } from '@/components/budgets/budget-list';
 import { CreateBudgetForm } from '@/components/budgets/create-budget-form';
-import { SpaceFinanceNav } from '@/components/finance/space-finance-nav';
 import { SyncActiveSpace } from '@/components/spaces/sync-active-space';
 import { listBudgetsWithCookie } from '@/lib/api/budgets';
 import { listCategoriesWithCookie } from '@/lib/api/categories';
@@ -51,8 +50,6 @@ export default async function SpaceBudgetsPage({ params }: PageProps) {
           </p>
         </div>
       </header>
-
-      <SpaceFinanceNav spaceId={spaceId} spaceType={space.type} />
 
       <div className={styles.stack}>
         <CreateBudgetForm

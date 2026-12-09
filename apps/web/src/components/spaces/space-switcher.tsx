@@ -1,83 +1,100 @@
 'use client';
 
-import { useRouter } from 'next/navigation';
-import { useCallback, useEffect, useState, type ChangeEvent } from 'react';
-import { listSpaces } from '@/lib/api/spaces';
+import Link from 'next/link';
+import { usePathname, useRouter } from 'next/navigation';
+import { useCallback } from 'react';
 import type { SpaceListItem } from '@/lib/api/space-types';
 import { setActiveSpaceId } from '@/lib/spaces/active-space.server';
+import { spaceHrefAfterSwitch, spaceIdFromPathname } from '@/lib/spaces/space-path';
+import { spaceTypeLabel } from '@/lib/spaces/labels';
+import { useDisclosure } from '@/components/ui/use-disclosure';
 import styles from './space-switcher.module.css';
 
 type SpaceSwitcherProps = {
+  spaces: Pick<SpaceListItem, 'id' | 'name' | 'type'>[];
   activeSpaceId: string | null;
 };
 
-export function SpaceSwitcher({ activeSpaceId }: SpaceSwitcherProps) {
+export function SpaceSwitcher({ spaces, activeSpaceId }: SpaceSwitcherProps) {
   const router = useRouter();
-  const [spaces, setSpaces] = useState<SpaceListItem[]>([]);
-  const [loading, setLoading] = useState(true);
+  const pathname = usePathname();
+  const { open, setOpen, ref } = useDisclosure<HTMLDivElement>();
 
-  useEffect(() => {
-    let cancelled = false;
-    void (async () => {
-      try {
-        const data = await listSpaces();
-        if (!cancelled) {
-          setSpaces(data);
-        }
-      } finally {
-        if (!cancelled) {
-          setLoading(false);
-        }
-      }
-    })();
-    return () => {
-      cancelled = true;
-    };
-  }, []);
+  const currentId = spaceIdFromPathname(pathname) ?? activeSpaceId ?? spaces[0]?.id ?? null;
+  const current = spaces.find((space) => space.id === currentId) ?? null;
 
-  const onChange = useCallback(
-    async (event: ChangeEvent<HTMLSelectElement>) => {
-      const nextId = event.target.value;
-      if (!nextId) {
+  const selectSpace = useCallback(
+    async (nextId: string) => {
+      setOpen(false);
+      if (nextId === currentId) {
         return;
       }
       await setActiveSpaceId(nextId);
-      router.push(`/spaces/${nextId}`);
+      router.push(spaceHrefAfterSwitch(pathname, nextId));
       router.refresh();
     },
-    [router],
+    [currentId, pathname, router, setOpen],
   );
-
-  if (loading) {
-    return (
-      <span className={styles.wrapper} aria-live="polite">
-        Espacios…
-      </span>
-    );
-  }
 
   if (spaces.length === 0) {
     return null;
   }
 
-  const value =
-    activeSpaceId && spaces.some((s) => s.id === activeSpaceId) ? activeSpaceId : spaces[0]?.id;
-
   return (
-    <label className={styles.wrapper}>
-      <span className={styles.srOnly}>Espacio activo</span>
-      <select
-        className={styles.select}
-        value={value}
-        onChange={onChange}
+    <div className={styles.root} ref={ref}>
+      <button
+        type="button"
+        className={styles.trigger}
+        aria-haspopup="menu"
+        aria-expanded={open}
         aria-label="Espacio activo"
+        onClick={() => setOpen((value) => !value)}
       >
-        {spaces.map((space) => (
-          <option key={space.id} value={space.id}>
-            {space.name}
-          </option>
-        ))}
-      </select>
-    </label>
+        <span className={styles.triggerMark} aria-hidden="true">
+          {(current?.name ?? '?').charAt(0).toUpperCase()}
+        </span>
+        <span className={styles.triggerText}>
+          <span className={styles.triggerName}>{current?.name ?? 'Selecciona un espacio'}</span>
+          {current ? (
+            <span className={styles.triggerType}>{spaceTypeLabel(current.type)}</span>
+          ) : null}
+        </span>
+        <span className={styles.chevron} aria-hidden="true">
+          ▾
+        </span>
+      </button>
+
+      {open ? (
+        <div className={styles.menu} role="menu">
+          <p className={styles.menuLabel}>Cambiar de espacio</p>
+          <ul className={styles.menuList}>
+            {spaces.map((space) => {
+              const isCurrent = space.id === currentId;
+              return (
+                <li key={space.id}>
+                  <button
+                    type="button"
+                    role="menuitemradio"
+                    aria-checked={isCurrent}
+                    className={isCurrent ? styles.menuItemCurrent : styles.menuItem}
+                    onClick={() => void selectSpace(space.id)}
+                  >
+                    <span className={styles.menuItemName}>{space.name}</span>
+                    <span className={styles.menuItemType}>{spaceTypeLabel(space.type)}</span>
+                  </button>
+                </li>
+              );
+            })}
+          </ul>
+          <div className={styles.menuDivider} />
+          <Link href="/spaces" className={styles.menuAction} role="menuitem">
+            Gestionar espacios
+          </Link>
+          <Link href="/spaces/new" className={styles.menuAction} role="menuitem">
+            Crear espacio compartido
+          </Link>
+        </div>
+      ) : null}
+    </div>
   );
 }

@@ -29,8 +29,8 @@ export default async function SpacesPage() {
       {shouldSyncActive ? <SyncActiveSpace spaceId={shouldSyncActive} /> : null}
       <PageHeader
         titleId="spaces-title"
-        title="Tus espacios"
-        lead="Espacios personales y compartidos donde participas."
+        title="Gestionar espacios"
+        lead="Elige un espacio para trabajar, o crea uno nuevo. El cambio de contexto diario se hace desde el selector del navbar."
         actions={<Link href="/spaces/new">Crear espacio compartido</Link>}
       />
 

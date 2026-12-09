@@ -1,4 +1,3 @@
-import Link from 'next/link';
 import { InviteMemberForm } from '@/components/spaces/invite-member-form';
 import { LeaveSpaceButton } from '@/components/spaces/leave-space-button';
 import { TransferOwnershipForm } from '@/components/spaces/transfer-ownership-form';
@@ -10,7 +9,6 @@ import { listSpaceMembersWithCookie } from '@/lib/api/memberships';
 import { getSpaceWithCookie } from '@/lib/api/spaces';
 import { listSpaceInvitationsWithCookie } from '@/lib/api/invitations';
 import { canManageInvitations, membershipRoleLabel, spaceTypeLabel } from '@/lib/spaces/labels';
-import { SpaceFinanceNav } from '@/components/finance/space-finance-nav';
 import { SyncActiveSpace } from '@/components/spaces/sync-active-space';
 import styles from '@/app/(app)/app-pages.module.css';
 
@@ -61,21 +59,17 @@ export default async function SpaceDetailPage({ params }: PageProps) {
             </p>
           ) : null}
         </div>
-        <nav className={styles.pageHeaderActions} aria-label="Acciones del espacio">
-          <Link href="/spaces">← Tus espacios</Link>
-        </nav>
       </header>
 
-      <div className={styles.section}>
-        <h2 className={styles.sectionHeading}>Finanzas</h2>
-        <SpaceFinanceNav spaceId={spaceId} spaceType={space.type} />
-        {isShared ? (
+      {isShared ? (
+        <div className={styles.section}>
+          <h2 className={styles.sectionHeading}>Finanzas</h2>
           <p className={styles.lead}>
             <strong>Gasto compartido:</strong> reparto entre miembros y deudas al guardar.{' '}
             <strong>Gasto individual:</strong> solo una persona, sin reparto ni deudas.
           </p>
-        ) : null}
-      </div>
+        </div>
+      ) : null}
 
       {isShared ? (
         <>

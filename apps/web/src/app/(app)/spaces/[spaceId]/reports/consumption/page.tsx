@@ -1,7 +1,6 @@
 import Link from 'next/link';
 import { ConsumptionMonthForm } from '@/components/reports/consumption-month-form';
 import { ConsumptionReportSummary } from '@/components/reports/consumption-report-summary';
-import { SpaceFinanceNav } from '@/components/finance/space-finance-nav';
 import { SyncActiveSpace } from '@/components/spaces/sync-active-space';
 import { listCategoriesWithCookie } from '@/lib/api/categories';
 import { rethrowUnlessSpaceFound } from '@/lib/api/page-errors.server';
@@ -55,8 +54,6 @@ export default async function ConsumptionReportPage({ params, searchParams }: Pa
           </p>
         </div>
       </header>
-
-      <SpaceFinanceNav spaceId={spaceId} spaceType={space.type} />
 
       <ConsumptionMonthForm spaceId={spaceId} year={year} month={month} />
 

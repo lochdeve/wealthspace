@@ -9,6 +9,7 @@ import { SyncActiveSpace } from '@/components/spaces/sync-active-space';
 import { Amount } from '@/components/ui/amount';
 import { EmptyState } from '@/components/ui/empty-state';
 import styles from '@/app/(app)/app-pages.module.css';
+import ui from '@/components/ui/ui.module.css';
 import financeStyles from '@/components/finance/finance-forms.module.css';
 
 type PageProps = {
@@ -47,11 +48,12 @@ export default async function SpaceAccountsPage({ params, searchParams }: PagePr
             {spaceTypeLabel(space.type)} · saldos calculados por la API.
           </p>
         </div>
-        <nav className={styles.pageHeaderActions} aria-label="Acciones">
-          <Link href={`/spaces/${spaceId}/accounts/new`}>Nueva cuenta</Link>
-          <Link href={`/spaces/${spaceId}/transactions`}>Movimientos</Link>
-          <Link href={`/spaces/${spaceId}/categories`}>Categorías</Link>
+        <div className={styles.headerActions}>
+          <Link className={ui.button} href={`/spaces/${spaceId}/accounts/new`}>
+            Nueva cuenta
+          </Link>
           <Link
+            className={ui.buttonSecondary}
             href={
               includeArchived
                 ? `/spaces/${spaceId}/accounts`
@@ -60,8 +62,7 @@ export default async function SpaceAccountsPage({ params, searchParams }: PagePr
           >
             {includeArchived ? 'Ocultar archivadas' : 'Ver archivadas'}
           </Link>
-          <Link href={`/spaces/${spaceId}`}>← Espacio</Link>
-        </nav>
+        </div>
       </header>
 
       {accounts.length === 0 ? (

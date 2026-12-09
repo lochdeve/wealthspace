@@ -1,41 +1,44 @@
 import type { ReactNode } from 'react';
 import Link from 'next/link';
-import { LogoutButton } from '@/components/auth/logout-button';
+import { ProfileMenu } from '@/components/auth/profile-menu';
 import { SpaceSwitcher } from '@/components/spaces/space-switcher';
-import { NavLink } from '@/components/ui/nav-link';
+import { SpaceContextNav } from '@/components/spaces/space-context-nav';
+import { listSpacesWithCookie } from '@/lib/api/spaces';
 import { getActiveSpaceId } from '@/lib/spaces/active-space.server';
-import { requireUser } from '@/lib/auth/session.server';
+import { getSessionCookieHeader, requireUser } from '@/lib/auth/session.server';
 import styles from './app-shell.module.css';
 
 export default async function AppLayout({ children }: { children: ReactNode }) {
   const user = await requireUser();
-  const activeSpaceId = await getActiveSpaceId();
+  const cookieHeader = await getSessionCookieHeader();
+  const [spaces, activeSpaceId] = await Promise.all([
+    cookieHeader ? listSpacesWithCookie(cookieHeader) : Promise.resolve([]),
+    getActiveSpaceId(),
+  ]);
+  const navSpaces = spaces.map((space) => ({
+    id: space.id,
+    name: space.name,
+    type: space.type,
+  }));
 
   return (
     <div className={styles.shell}>
       <header className={styles.header}>
         <div className={styles.topBar}>
-          <Link href="/dashboard" className={styles.brand}>
-            <span className={styles.brandMark} aria-hidden="true">
-              W
-            </span>
-            Wealthspace
-          </Link>
-          <div className={styles.headerActions}>
-            <span className={styles.userLabel} aria-label="Usuario con sesión iniciada">
-              {user.displayName}
-            </span>
-            <SpaceSwitcher activeSpaceId={activeSpaceId} />
-            <LogoutButton />
+          <div className={styles.topBarLeft}>
+            <Link href="/dashboard" className={styles.brand}>
+              <span className={styles.brandMark} aria-hidden="true">
+                W
+              </span>
+              <span className={styles.brandName}>Wealthspace</span>
+            </Link>
+            <SpaceSwitcher spaces={navSpaces} activeSpaceId={activeSpaceId} />
+          </div>
+          <div className={styles.topBarRight}>
+            <ProfileMenu displayName={user.displayName} email={user.email} />
           </div>
         </div>
-        <nav className={styles.nav} aria-label="Aplicación">
-          <NavLink href="/dashboard">Panel</NavLink>
-          <NavLink href="/spaces">Espacios</NavLink>
-          <NavLink href="/accounts">Cuentas</NavLink>
-          <NavLink href="/invitations">Invitaciones</NavLink>
-          <NavLink href="/settings">Ajustes</NavLink>
-        </nav>
+        <SpaceContextNav spaces={navSpaces} activeSpaceId={activeSpaceId} />
       </header>
       <main className={styles.main} id="main-content">
         {children}

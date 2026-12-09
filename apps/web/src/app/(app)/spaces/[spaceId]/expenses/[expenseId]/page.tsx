@@ -19,6 +19,7 @@ import { canLinkPersonalPaymentAsPayer } from '@/lib/finance/personal-cash-link'
 import { canMutateSharedExpense } from '@/lib/finance/shared-expense-permissions';
 import { sharedExpensesHref } from '@/lib/finance/routes';
 import { SyncActiveSpace } from '@/components/spaces/sync-active-space';
+import { BackLink } from '@/components/ui/back-link';
 import styles from '@/app/(app)/app-pages.module.css';
 
 type PageProps = {
@@ -72,6 +73,11 @@ export default async function SharedExpenseDetailPage({ params }: PageProps) {
   return (
     <article aria-labelledby="shared-expense-detail-page-title">
       <SyncActiveSpace spaceId={space.id} />
+      <BackLink
+        href={sharedExpensesHref(spaceId, { includeVoided: Boolean(expense.voidedAt) })}
+      >
+        Gastos compartidos
+      </BackLink>
       <header className={styles.pageHeader}>
         <div>
           <h1 id="shared-expense-detail-page-title" className={styles.title}>
@@ -79,12 +85,13 @@ export default async function SharedExpenseDetailPage({ params }: PageProps) {
           </h1>
           <p className={styles.lead}>{space.name}</p>
         </div>
-        <nav className={styles.pageHeaderActions} aria-label="Acciones">
-          {canMutate && !expense.voidedAt ? <Link href="#edit-shared-expense">Editar</Link> : null}
-          <Link href={sharedExpensesHref(spaceId, { includeVoided: Boolean(expense.voidedAt) })}>
-            ← Gastos compartidos
-          </Link>
-        </nav>
+        {canMutate && !expense.voidedAt ? (
+          <div className={styles.headerActions}>
+            <Link className={styles.inlineLink} href="#edit-shared-expense">
+              Editar
+            </Link>
+          </div>
+        ) : null}
       </header>
       <SharedExpenseDetailPanel
         expense={expense}

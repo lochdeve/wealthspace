@@ -2,6 +2,7 @@ import { PendingInvitationsList } from '@/components/invitations/pending-invitat
 import { getSessionCookieHeader, requireUser } from '@/lib/auth/session.server';
 import { listMyInvitationsWithCookie } from '@/lib/api/invitations';
 import { listSpacesWithCookie } from '@/lib/api/spaces';
+import { BackLink } from '@/components/ui/back-link';
 import styles from '../app-pages.module.css';
 
 export default async function InvitationsPage() {
@@ -21,6 +22,7 @@ export default async function InvitationsPage() {
 
   return (
     <section aria-labelledby="invitations-title">
+      <BackLink href="/dashboard">Panel</BackLink>
       <h1 id="invitations-title" className={styles.title}>
         Invitaciones
       </h1>

@@ -1,4 +1,3 @@
-import Link from 'next/link';
 import { getSessionCookieHeader, requireUser } from '@/lib/auth/session.server';
 import { rethrowUnlessSpaceFound } from '@/lib/api/page-errors.server';
 import { getSpaceWithCookie } from '@/lib/api/spaces';
@@ -10,6 +9,7 @@ import { EditTransactionForm } from '@/components/finance/edit-transaction-form'
 import { formatMoneyAmount } from '@/lib/finance/format-money';
 import { transactionTypeLabel } from '@/lib/finance/labels';
 import { SyncActiveSpace } from '@/components/spaces/sync-active-space';
+import { BackLink } from '@/components/ui/back-link';
 import styles from '@/app/(app)/app-pages.module.css';
 
 type PageProps = {
@@ -67,6 +67,7 @@ export default async function TransactionDetailPage({ params }: PageProps) {
   return (
     <article aria-labelledby="transaction-title">
       <SyncActiveSpace spaceId={space.id} />
+      <BackLink href={backHref}>Cuenta</BackLink>
       <header className={styles.pageHeader}>
         <div>
           <p className={styles.badge}>{transactionTypeLabel(transaction.type)}</p>
@@ -85,7 +86,6 @@ export default async function TransactionDetailPage({ params }: PageProps) {
             <CrossSpaceSummaryBadge summary={transaction.crossSpaceSummary} />
           ) : null}
         </div>
-        <Link href={backHref}>← Cuenta</Link>
       </header>
       <EditTransactionForm spaceId={spaceId} transaction={transaction} categories={categories} />
     </article>

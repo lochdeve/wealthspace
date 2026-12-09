@@ -1,4 +1,3 @@
-import Link from 'next/link';
 import { redirect } from 'next/navigation';
 import { getSessionCookieHeader, getCurrentUser, requireUser } from '@/lib/auth/session.server';
 import { rethrowUnlessSpaceFound } from '@/lib/api/page-errors.server';
@@ -6,6 +5,7 @@ import { getAccountWithCookie, listAccountsWithCookie } from '@/lib/api/accounts
 import { getSpaceWithCookie } from '@/lib/api/spaces';
 import { CreateContributionForm } from '@/components/finance/create-contribution-form';
 import { SyncActiveSpace } from '@/components/spaces/sync-active-space';
+import { BackLink } from '@/components/ui/back-link';
 import styles from '@/app/(app)/app-pages.module.css';
 
 type PageProps = {
@@ -48,6 +48,7 @@ export default async function ContributeToAccountPage({ params }: PageProps) {
   return (
     <article aria-labelledby="contribute-title">
       <SyncActiveSpace spaceId={space.id} />
+      <BackLink href={`/spaces/${spaceId}/accounts/${accountId}`}>{account.name}</BackLink>
       <header className={styles.pageHeader}>
         <div>
           <h1 id="contribute-title" className={styles.title}>
@@ -57,9 +58,6 @@ export default async function ContributeToAccountPage({ params }: PageProps) {
             {account.name} · {space.name}
           </p>
         </div>
-        <nav className={styles.pageHeaderActions} aria-label="Acciones">
-          <Link href={`/spaces/${spaceId}/accounts/${accountId}`}>← Cuenta</Link>
-        </nav>
       </header>
       <CreateContributionForm
         spaceId={spaceId}

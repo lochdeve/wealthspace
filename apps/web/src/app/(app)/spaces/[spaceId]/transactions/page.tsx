@@ -11,6 +11,7 @@ import { individualExpenseHref, sharedExpenseHref } from '@/lib/finance/routes';
 import { SpaceTransactionsPanel } from '@/components/finance/space-transactions-panel';
 import { SyncActiveSpace } from '@/components/spaces/sync-active-space';
 import styles from '@/app/(app)/app-pages.module.css';
+import ui from '@/components/ui/ui.module.css';
 
 const VALID_TYPES = new Set<TransactionType>(['INCOME', 'EXPENSE', 'TRANSFER', 'OPENING_BALANCE']);
 
@@ -75,21 +76,23 @@ export default async function SpaceTransactionsPage({ params, searchParams }: Pa
             {accountFilterLabel ? ` · Cuenta: ${accountFilterLabel}` : ''}
           </p>
         </div>
-        <nav className={styles.pageHeaderActions} aria-label="Acciones">
-          {space.type === 'SHARED' ? (
-            <>
-              <Link href={sharedExpenseHref(spaceId)}>Gasto compartido</Link>
-              <Link href={individualExpenseHref(spaceId)}>Gasto individual</Link>
-            </>
-          ) : null}
-          <Link href={`/spaces/${spaceId}/accounts`}>Cuentas</Link>
-          <Link href={`/spaces/${spaceId}`}>← Espacio</Link>
-        </nav>
+        {space.type === 'SHARED' ? (
+          <div className={styles.headerActions}>
+            <Link className={ui.button} href={sharedExpenseHref(spaceId)}>
+              Gasto compartido
+            </Link>
+            <Link className={ui.buttonSecondary} href={individualExpenseHref(spaceId)}>
+              Gasto individual
+            </Link>
+          </div>
+        ) : null}
       </header>
       <SpaceTransactionsPanel
         spaceId={spaceId}
         transactions={transactions}
         activeType={type}
+        accountId={accountId}
+        accountFilterLabel={accountFilterLabel}
         accounts={accounts}
         members={members}
       />

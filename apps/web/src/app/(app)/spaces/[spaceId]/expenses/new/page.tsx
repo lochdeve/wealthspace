@@ -1,4 +1,3 @@
-import Link from 'next/link';
 import { redirect } from 'next/navigation';
 import { getSessionCookieHeader, getCurrentUser, requireUser } from '@/lib/auth/session.server';
 import { rethrowUnlessSpaceFound } from '@/lib/api/page-errors.server';
@@ -8,7 +7,8 @@ import { listSpaceMembersWithCookie } from '@/lib/api/memberships';
 import { getSpaceWithCookie } from '@/lib/api/spaces';
 import { CreateSharedExpenseForm } from '@/components/finance/create-shared-expense-form';
 import { SyncActiveSpace } from '@/components/spaces/sync-active-space';
-import { individualExpenseHref, sharedExpensesHref } from '@/lib/finance/routes';
+import { sharedExpensesHref } from '@/lib/finance/routes';
+import { BackLink } from '@/components/ui/back-link';
 import styles from '@/app/(app)/app-pages.module.css';
 
 type PageProps = {
@@ -45,6 +45,7 @@ export default async function NewSharedExpensePage({ params }: PageProps) {
   return (
     <article aria-labelledby="shared-expense-title">
       <SyncActiveSpace spaceId={space.id} />
+      <BackLink href={sharedExpensesHref(spaceId)}>Gastos compartidos</BackLink>
       <header className={styles.pageHeader}>
         <div>
           <h1 id="shared-expense-title" className={styles.title}>
@@ -55,11 +56,6 @@ export default async function NewSharedExpensePage({ params }: PageProps) {
             Pagador por defecto: tú. Genera deudas entre miembros al guardar (sin confirmación).
           </p>
         </div>
-        <nav className={styles.pageHeaderActions} aria-label="Acciones">
-          <Link href={sharedExpensesHref(spaceId)}>Gastos compartidos</Link>
-          <Link href={individualExpenseHref(spaceId)}>Gasto individual</Link>
-          <Link href={`/spaces/${spaceId}`}>← Espacio</Link>
-        </nav>
       </header>
       <CreateSharedExpenseForm
         spaceId={spaceId}

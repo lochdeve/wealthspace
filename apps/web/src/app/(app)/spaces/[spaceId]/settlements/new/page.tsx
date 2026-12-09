@@ -1,4 +1,3 @@
-import Link from 'next/link';
 import { redirect } from 'next/navigation';
 import { getSessionCookieHeader, getCurrentUser, requireUser } from '@/lib/auth/session.server';
 import { rethrowUnlessSpaceFound } from '@/lib/api/page-errors.server';
@@ -6,9 +5,9 @@ import { listAccountsWithCookie } from '@/lib/api/accounts';
 import { listSpaceMembersWithCookie } from '@/lib/api/memberships';
 import { getSpaceWithCookie } from '@/lib/api/spaces';
 import { RegisterSettlementForm } from '@/components/finance/register-settlement-form';
-import { SpaceFinanceNav } from '@/components/finance/space-finance-nav';
-import { settlementsHref, spaceBalancesHref } from '@/lib/finance/routes';
+import { settlementsHref } from '@/lib/finance/routes';
 import { SyncActiveSpace } from '@/components/spaces/sync-active-space';
+import { BackLink } from '@/components/ui/back-link';
 import styles from '@/app/(app)/app-pages.module.css';
 
 type PageProps = {
@@ -50,6 +49,7 @@ export default async function NewSettlementPage({ params, searchParams }: PagePr
   return (
     <article aria-labelledby="new-settlement-title">
       <SyncActiveSpace spaceId={space.id} />
+      <BackLink href={settlementsHref(spaceId)}>Liquidaciones</BackLink>
       <header className={styles.pageHeader}>
         <div>
           <h1 id="new-settlement-title" className={styles.title}>
@@ -59,12 +59,7 @@ export default async function NewSettlementPage({ params, searchParams }: PagePr
             Liquidación entre miembros. Wealthspace no realiza ni verifica pagos.
           </p>
         </div>
-        <nav className={styles.pageHeaderActions} aria-label="Acciones">
-          <Link href={spaceBalancesHref(spaceId)}>Saldos</Link>
-          <Link href={settlementsHref(spaceId)}>Liquidaciones</Link>
-        </nav>
       </header>
-      <SpaceFinanceNav spaceId={spaceId} spaceType={space.type} />
       <RegisterSettlementForm
         spaceId={spaceId}
         currentUserId={user.id}
