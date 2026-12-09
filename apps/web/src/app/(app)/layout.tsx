@@ -2,6 +2,7 @@ import type { ReactNode } from 'react';
 import Link from 'next/link';
 import { LogoutButton } from '@/components/auth/logout-button';
 import { SpaceSwitcher } from '@/components/spaces/space-switcher';
+import { NavLink } from '@/components/ui/nav-link';
 import { getActiveSpaceId } from '@/lib/spaces/active-space.server';
 import { requireUser } from '@/lib/auth/session.server';
 import styles from './app-shell.module.css';
@@ -13,23 +14,28 @@ export default async function AppLayout({ children }: { children: ReactNode }) {
   return (
     <div className={styles.shell}>
       <header className={styles.header}>
-        <div className={styles.brandRow}>
-          <Link href="/spaces" className={styles.brand}>
+        <div className={styles.topBar}>
+          <Link href="/dashboard" className={styles.brand}>
+            <span className={styles.brandMark} aria-hidden="true">
+              W
+            </span>
             Wealthspace
           </Link>
-          <span className={styles.userLabel} aria-label="Usuario con sesión iniciada">
-            {user.displayName}
-          </span>
+          <div className={styles.headerActions}>
+            <span className={styles.userLabel} aria-label="Usuario con sesión iniciada">
+              {user.displayName}
+            </span>
+            <SpaceSwitcher activeSpaceId={activeSpaceId} />
+            <LogoutButton />
+          </div>
         </div>
-        <nav className={styles.appNav} aria-label="Aplicación">
-          <Link href="/dashboard">Panel</Link>
-          <Link href="/spaces">Espacios</Link>
-          <Link href="/accounts">Cuentas</Link>
-          <Link href="/invitations">Invitaciones</Link>
-          <Link href="/settings">Ajustes</Link>
-          <SpaceSwitcher activeSpaceId={activeSpaceId} />
+        <nav className={styles.nav} aria-label="Aplicación">
+          <NavLink href="/dashboard">Panel</NavLink>
+          <NavLink href="/spaces">Espacios</NavLink>
+          <NavLink href="/accounts">Cuentas</NavLink>
+          <NavLink href="/invitations">Invitaciones</NavLink>
+          <NavLink href="/settings">Ajustes</NavLink>
         </nav>
-        <LogoutButton />
       </header>
       <main className={styles.main} id="main-content">
         {children}

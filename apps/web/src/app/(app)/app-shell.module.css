@@ -2,53 +2,97 @@
   min-height: 100svh;
   display: flex;
   flex-direction: column;
+  background: var(--ws-surface);
   font-family: var(--font-geist-sans);
 }
 
 .header {
+  position: sticky;
+  top: 0;
+  z-index: 20;
   display: flex;
-  flex-wrap: wrap;
+  flex-direction: column;
+  gap: var(--ws-space-3);
+  padding: var(--ws-space-3) var(--ws-space-5);
+  background: color-mix(in srgb, var(--ws-surface-elevated) 88%, transparent);
+  backdrop-filter: saturate(140%) blur(8px);
+  border-bottom: 1px solid var(--ws-border);
+}
+
+.topBar {
+  display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 1rem;
-  padding: 1rem 1.5rem;
-  border-bottom: 1px solid color-mix(in srgb, var(--foreground) 12%, transparent);
-}
-
-.appNav {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0.75rem 1rem;
-  font-size: 0.875rem;
-}
-
-.appNav a {
-  text-decoration: underline;
-  text-underline-offset: 2px;
-}
-
-.brandRow {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  gap: 0.5rem 1rem;
+  gap: var(--ws-space-4);
 }
 
 .brand {
-  font-weight: 600;
-  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--ws-space-2);
+  font-weight: var(--ws-weight-bold);
+  font-size: var(--ws-text-lg);
+  letter-spacing: -0.01em;
+  color: var(--ws-text);
+}
+
+.brandMark {
+  display: inline-grid;
+  place-items: center;
+  width: 1.75rem;
+  height: 1.75rem;
+  border-radius: var(--ws-radius-sm);
+  background: var(--ws-brand);
+  color: var(--ws-brand-contrast);
+  font-size: var(--ws-text-base);
+  font-weight: var(--ws-weight-bold);
+}
+
+.headerActions {
+  display: flex;
+  align-items: center;
+  gap: var(--ws-space-3);
 }
 
 .userLabel {
-  font-size: 0.875rem;
-  opacity: 0.8;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--ws-space-2);
+  font-size: var(--ws-text-sm);
+  font-weight: var(--ws-weight-medium);
+  color: var(--ws-text-secondary);
+  max-width: 10rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.nav {
+  display: flex;
+  align-items: center;
+  gap: var(--ws-space-1);
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.nav::-webkit-scrollbar {
+  display: none;
 }
 
 .main {
   flex: 1;
-  padding: 1.5rem;
-  max-width: 48rem;
   width: 100%;
+  max-width: 64rem;
   margin: 0 auto;
+  padding: var(--ws-space-6) var(--ws-space-5) var(--ws-space-8);
+}
+
+@media (max-width: 40rem) {
+  .userLabel {
+    display: none;
+  }
+
+  .main {
+    padding: var(--ws-space-5) var(--ws-space-4) var(--ws-space-7);
+  }
 }
