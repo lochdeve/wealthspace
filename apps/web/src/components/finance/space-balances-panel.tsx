@@ -4,7 +4,16 @@ import type { MembershipRole, SpaceMember } from '@/lib/api/space-types';
 import { debtLine, memberNetSummary, viewerAffectedByDebt } from '@/lib/finance/balance-view';
 import { registerSettlementHref } from '@/lib/finance/routes';
 import { canRegisterSettlement } from '@/lib/finance/settlement-permissions';
+import { Amount } from '@/components/ui/amount';
 import styles from './finance-forms.module.css';
+
+function netTone(net: string): 'positive' | 'negative' | 'muted' {
+  const value = Number.parseFloat(net);
+  if (Number.isNaN(value) || value === 0) {
+    return 'muted';
+  }
+  return value > 0 ? 'positive' : 'negative';
+}
 
 const PAYMENT_DISCLAIMER =
   'Wealthspace no realiza ni verifica pagos. Una liquidación es una anotación de buena fe.';
@@ -110,7 +119,9 @@ export function SpaceBalancesPanel({
                     >
                       <div className={styles.listItemHeader}>
                         <span>{memberName(members, row.userId)}</span>
-                        <span>{memberNetSummary(row.net, bucket.currency)}</span>
+                        <Amount tone={netTone(row.net)}>
+                          {memberNetSummary(row.net, bucket.currency)}
+                        </Amount>
                       </div>
                     </li>
                   );
