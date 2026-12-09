@@ -1,127 +1,201 @@
+/* Shared layout primitives for (app) pages. Tokens live in globals.css. */
+
 .pageHeader {
   display: flex;
   flex-wrap: wrap;
   justify-content: space-between;
   align-items: flex-start;
-  gap: 1rem;
-  margin-bottom: 1.5rem;
+  gap: var(--ws-space-3) var(--ws-space-5);
+  margin-bottom: var(--ws-space-6);
 }
 
 .title {
-  font-size: 1.75rem;
-  font-weight: 600;
+  font-size: var(--ws-text-2xl);
+  font-weight: var(--ws-weight-semibold);
+  line-height: var(--ws-leading-tight);
+  letter-spacing: -0.01em;
   margin: 0;
 }
 
 .lead {
-  margin: 0.5rem 0 0;
-  opacity: 0.9;
-  line-height: 1.5;
+  margin: var(--ws-space-2) 0 0;
+  color: var(--ws-text-secondary);
+  line-height: var(--ws-leading-normal);
 }
 
+/* Section finance nav → horizontally scrollable chips (no underlined links). */
 .nav {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.75rem 1.25rem;
-  margin-bottom: 1.5rem;
-  font-size: 0.9375rem;
+  gap: var(--ws-space-2);
+  margin-bottom: var(--ws-space-5);
 }
 
 .nav a {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.4rem 0.8rem;
+  border-radius: var(--ws-radius-full);
+  border: 1px solid var(--ws-border);
+  background: var(--ws-surface-elevated);
+  font-size: var(--ws-text-sm);
+  font-weight: var(--ws-weight-medium);
+  color: var(--ws-text-secondary);
+  white-space: nowrap;
+  transition:
+    border-color 0.15s ease,
+    color 0.15s ease,
+    background 0.15s ease;
+}
+
+.nav a:hover {
+  border-color: var(--ws-brand);
+  color: var(--ws-brand);
+}
+
+.nav a:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--ws-brand) 35%, transparent);
+}
+
+/* Header action links styled as pill buttons (no underline). */
+.pageHeaderActions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--ws-space-2);
+}
+
+.pageHeaderActions a {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--ws-space-2);
+  padding: 0.55rem 1rem;
+  border-radius: var(--ws-radius-sm);
+  border: 1px solid var(--ws-border-strong);
+  background: var(--ws-surface-elevated);
+  font-size: var(--ws-text-sm);
+  font-weight: var(--ws-weight-semibold);
+  color: var(--ws-text);
+  white-space: nowrap;
+  transition:
+    border-color 0.15s ease,
+    color 0.15s ease;
+}
+
+.pageHeaderActions a:hover {
+  border-color: var(--ws-brand);
+  color: var(--ws-brand);
+}
+
+.pageHeaderActions a:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--ws-brand) 35%, transparent);
+}
+
+/* Inline body link (brand-colored). */
+.inlineLink {
+  color: var(--ws-brand);
+  font-weight: var(--ws-weight-medium);
+}
+
+.inlineLink:hover {
   text-decoration: underline;
   text-underline-offset: 2px;
 }
 
+/* Card grids. */
 .spaceGrid {
   list-style: none;
   margin: 0;
   padding: 0;
   display: grid;
-  gap: 0.75rem;
+  gap: var(--ws-space-4);
+  grid-template-columns: repeat(auto-fill, minmax(16rem, 1fr));
 }
 
 .spaceCard {
-  border: 1px solid color-mix(in srgb, var(--foreground) 12%, transparent);
-  border-radius: 0.75rem;
-  padding: 1rem 1.25rem;
+  display: flex;
+  flex-direction: column;
+  gap: var(--ws-space-2);
+  align-items: flex-start;
+  background: var(--ws-surface-elevated);
+  border: 1px solid var(--ws-border);
+  border-radius: var(--ws-radius-md);
+  padding: var(--ws-space-4) var(--ws-space-5);
+  box-shadow: var(--ws-shadow-sm);
+  transition:
+    border-color 0.15s ease,
+    box-shadow 0.15s ease;
+}
+
+.spaceCard:hover {
+  border-color: color-mix(in srgb, var(--ws-brand) 40%, var(--ws-border));
+  box-shadow: var(--ws-shadow-md);
 }
 
 .spaceCard a {
-  font-weight: 600;
-  text-decoration: none;
+  font-weight: var(--ws-weight-semibold);
+  font-size: var(--ws-text-lg);
+  color: var(--ws-text);
 }
 
 .spaceCard a:hover {
-  text-decoration: underline;
+  color: var(--ws-brand);
 }
 
 .badge {
-  display: inline-block;
-  font-size: 0.75rem;
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
-  opacity: 0.75;
+  display: inline-flex;
+  align-items: center;
+  padding: 0.2rem 0.6rem;
+  border-radius: var(--ws-radius-full);
+  background: color-mix(in srgb, var(--ws-text) 8%, transparent);
+  color: var(--ws-text-secondary);
+  font-size: var(--ws-text-xs);
+  font-weight: var(--ws-weight-semibold);
+  letter-spacing: 0.02em;
 }
 
+/* Sections. */
 .section {
-  margin-top: 2rem;
-  padding-top: 1.5rem;
-  border-top: 1px solid color-mix(in srgb, var(--foreground) 10%, transparent);
+  margin-top: var(--ws-space-6);
+  padding-top: var(--ws-space-5);
+  border-top: 1px solid var(--ws-border);
 }
 
 .sectionHeading {
-  font-size: 1.125rem;
-  font-weight: 600;
-  margin: 0 0 1rem;
-}
-
-.pageHeaderActions {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-end;
-  gap: 0.35rem;
-  font-size: 0.9375rem;
-}
-
-.pageHeaderActions a {
-  text-decoration: underline;
-  text-underline-offset: 2px;
-  white-space: nowrap;
+  font-size: var(--ws-text-lg);
+  font-weight: var(--ws-weight-semibold);
+  margin: 0 0 var(--ws-space-4);
 }
 
 .stack {
   display: flex;
   flex-direction: column;
-  gap: 1.75rem;
+  gap: var(--ws-space-6);
 }
 
+/* Danger zone. */
 .dangerZone {
-  margin-top: 2.5rem;
-  padding: 1rem 1.25rem;
-  border-radius: 0.75rem;
-  border: 1px solid color-mix(in srgb, #b42318 22%, transparent);
-  background: color-mix(in srgb, #b42318 5%, var(--background));
+  margin-top: var(--ws-space-7);
+  padding: var(--ws-space-4) var(--ws-space-5);
+  border-radius: var(--ws-radius-md);
+  border: 1px solid color-mix(in srgb, var(--ws-negative) 25%, transparent);
+  background: color-mix(in srgb, var(--ws-negative) 5%, var(--ws-surface));
 }
 
 .dangerZoneTitle {
-  font-size: 0.8125rem;
-  font-weight: 600;
+  font-size: var(--ws-text-xs);
+  font-weight: var(--ws-weight-bold);
   text-transform: uppercase;
-  letter-spacing: 0.04em;
-  margin: 0 0 0.35rem;
-  opacity: 0.85;
+  letter-spacing: 0.05em;
+  margin: 0 0 var(--ws-space-1);
+  color: var(--ws-negative);
 }
 
 .dangerZoneLead {
-  margin: 0 0 0.75rem;
-  font-size: 0.875rem;
-  line-height: 1.45;
-  opacity: 0.9;
-}
-
-@media (prefers-color-scheme: dark) {
-  .dangerZone {
-    border-color: color-mix(in srgb, #f97066 25%, transparent);
-    background: color-mix(in srgb, #f97066 6%, var(--background));
-  }
+  margin: 0 0 var(--ws-space-3);
+  font-size: var(--ws-text-sm);
+  line-height: var(--ws-leading-normal);
+  color: var(--ws-text-secondary);
 }

@@ -321,6 +321,34 @@
   gap: var(--ws-space-2);
 }
 
+/* Plain <Link>/<a> inside header/card actions look like secondary buttons. */
+.pageHeaderActions a {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--ws-space-2);
+  padding: 0.55rem 1rem;
+  border-radius: var(--ws-radius-sm);
+  border: 1px solid var(--ws-border-strong);
+  background: var(--ws-surface-elevated);
+  font-size: var(--ws-text-sm);
+  font-weight: var(--ws-weight-semibold);
+  color: var(--ws-text);
+  white-space: nowrap;
+  transition:
+    border-color 0.15s ease,
+    color 0.15s ease;
+}
+
+.pageHeaderActions a:hover {
+  border-color: var(--ws-brand);
+  color: var(--ws-brand);
+}
+
+.pageHeaderActions a:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--ws-brand) 35%, transparent);
+}
+
 /* ----- Amount (money with semantic color) ----- */
 .amount {
   font-variant-numeric: tabular-nums;

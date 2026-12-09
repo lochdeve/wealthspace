@@ -6,6 +6,8 @@ import { getSpaceWithCookie } from '@/lib/api/spaces';
 import { spaceTypeLabel } from '@/lib/spaces/labels';
 import { formatMoneyAmount } from '@/lib/finance/format-money';
 import { SyncActiveSpace } from '@/components/spaces/sync-active-space';
+import { Amount } from '@/components/ui/amount';
+import { EmptyState } from '@/components/ui/empty-state';
 import styles from '@/app/(app)/app-pages.module.css';
 import financeStyles from '@/components/finance/finance-forms.module.css';
 
@@ -63,9 +65,16 @@ export default async function SpaceAccountsPage({ params, searchParams }: PagePr
       </header>
 
       {accounts.length === 0 ? (
-        <p className={styles.lead}>
-          No hay cuentas. <Link href={`/spaces/${spaceId}/accounts/new`}>Crea la primera</Link>.
-        </p>
+        <EmptyState
+          icon="💳"
+          title="No hay cuentas"
+          description="Crea la primera cuenta para empezar a registrar movimientos."
+          actions={
+            <Link className={styles.inlineLink} href={`/spaces/${spaceId}/accounts/new`}>
+              Crear la primera cuenta
+            </Link>
+          }
+        />
       ) : (
         <ul className={financeStyles.list}>
           {accounts.map((account) => (
@@ -74,7 +83,9 @@ export default async function SpaceAccountsPage({ params, searchParams }: PagePr
                 <Link href={`/spaces/${spaceId}/accounts/${account.id}`}>
                   <strong>{account.name}</strong>
                 </Link>
-                <span>{formatMoneyAmount(account.balance, account.currency)}</span>
+                <Amount tone={account.balance.trim().startsWith('-') ? 'negative' : 'neutral'}>
+                  {formatMoneyAmount(account.balance, account.currency)}
+                </Amount>
               </div>
               <p className={financeStyles.meta}>
                 Alta: {new Date(account.createdAt).toLocaleDateString('es')}

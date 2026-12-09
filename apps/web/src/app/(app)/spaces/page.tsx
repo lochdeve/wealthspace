@@ -5,6 +5,9 @@ import { membershipRoleLabel, spaceTypeLabel } from '@/lib/spaces/labels';
 import { SyncActiveSpace } from '@/components/spaces/sync-active-space';
 import { getActiveSpaceId } from '@/lib/spaces/active-space.server';
 import { resolveActiveSpaceId } from '@/lib/spaces/resolve-active-space';
+import { PageHeader } from '@/components/ui/page-header';
+import { Badge } from '@/components/ui/badge';
+import { EmptyState } from '@/components/ui/empty-state';
 import styles from '../app-pages.module.css';
 
 export default async function SpacesPage() {
@@ -24,37 +27,32 @@ export default async function SpacesPage() {
   return (
     <section aria-labelledby="spaces-title">
       {shouldSyncActive ? <SyncActiveSpace spaceId={shouldSyncActive} /> : null}
-      <header className={styles.pageHeader}>
-        <div>
-          <h1 id="spaces-title" className={styles.title}>
-            Tus espacios
-          </h1>
-          <p className={styles.lead}>Espacios personales y compartidos donde participas.</p>
-        </div>
-        <Link href="/spaces/new">Crear espacio compartido</Link>
-      </header>
+      <PageHeader
+        titleId="spaces-title"
+        title="Tus espacios"
+        lead="Espacios personales y compartidos donde participas."
+        actions={<Link href="/spaces/new">Crear espacio compartido</Link>}
+      />
 
       {spaces.length === 0 ? (
-        <p className={styles.lead}>
-          Aún no hay espacios. Regístrate de nuevo si falta el personal.
-        </p>
+        <EmptyState
+          icon="🗂️"
+          title="Aún no hay espacios"
+          description="Regístrate de nuevo si falta el personal."
+        />
       ) : (
         <ul className={styles.spaceGrid}>
           {spaces.map((space) => (
             <li key={space.id} className={styles.spaceCard}>
-              <span className={styles.badge}>
+              <Badge tone={space.type === 'SHARED' ? 'brand' : 'neutral'}>
                 {spaceTypeLabel(space.type)} · {membershipRoleLabel(space.role)}
-              </span>
-              <p>
-                <Link href={`/spaces/${space.id}`}>{space.name}</Link>
-              </p>
+              </Badge>
+              <Link href={`/spaces/${space.id}`}>{space.name}</Link>
               {space.displayCurrency ? (
                 <p className={styles.lead}>Moneda: {space.displayCurrency}</p>
               ) : null}
               {resolvedActive === space.id ? (
-                <p className={styles.lead} aria-label="Espacio activo">
-                  Espacio activo
-                </p>
+                <Badge tone="positive">Espacio activo</Badge>
               ) : null}
             </li>
           ))}
