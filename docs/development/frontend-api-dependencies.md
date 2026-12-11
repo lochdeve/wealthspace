@@ -51,7 +51,7 @@ Espacio activo (solo UI): cookie `wealthspace_active_space`, establecida con Ser
 | Transferir ownership (4.1)  | POST   | `/spaces/:spaceId/ownership/transfer`     | Body: `newOwnerUserId`; solo OWNER  |
 | Expulsar miembro            | POST   | `/spaces/:spaceId/members/:userId/remove` | Detalle SHARED (OWNER/ADMIN)        |
 
-**Leave:** sin body; **204**; solo SHARED; el caller sale (`LEFT` + `leftAt`). OWNER único → **409** `CANNOT_LEAVE_AS_SOLE_OWNER`.
+**Leave:** sin body; **204**; solo SHARED; el caller sale (`LEFT` + `leftAt`). **C-05:** si eres el **último** ACTIVE del espacio (p. ej. OWNER solo), leave permitido → **204**. Si hay **otros** ACTIVE y eres el único OWNER → **409** `CANNOT_LEAVE_AS_SOLE_OWNER` (transferir ownership, 4.1).
 
 **Transfer ownership (4.1):** body `{ newOwnerUserId }`; **204**; solo OWNER ACTIVE; receptor ACTIVE ADMIN/MEMBER → OWNER; antiguo OWNER → ADMIN. **403** `INSUFFICIENT_ROLE`; **404** `MEMBER_NOT_FOUND`; **409** `TRANSFER_TO_SELF`, `TRANSFER_TARGET_NOT_ELIGIBLE`.
 

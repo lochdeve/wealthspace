@@ -52,7 +52,7 @@ export class SpaceMembershipsController {
   @ApiOperation({
     summary: 'Leave a shared space',
     description:
-      'Sets membership to LEFT with leftAt. Sole OWNER cannot leave until ownership is transferred (4.1).',
+      'Sets membership to LEFT with leftAt. C-05: last ACTIVE member may leave. Sole OWNER with other ACTIVE members must transfer ownership first (4.1).',
   })
   @ApiNoContentResponse()
   @ApiForbiddenResponse({

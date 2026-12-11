@@ -23,7 +23,7 @@ Criterio de cierre **Fase 4 (MVP):** espacios, invitaciones, leave/remove y espa
 
 ## Leave y remove
 
-- **Leave:** cualquier ACTIVE salvo el **único OWNER ACTIVE** → **409** `CANNOT_LEAVE_AS_SOLE_OWNER` hasta transferencia (4.1).
+- **Leave:** cualquier ACTIVE. **C-05:** si eres el **último** ACTIVE del espacio, leave → **204** (espacio sin ACTIVE; datos históricos). Si quedan otros ACTIVE y eres el único OWNER → **409** `CANNOT_LEAVE_AS_SOLE_OWNER` hasta transferencia (4.1).
 - **Remove:** OWNER expulsa MEMBER y ADMIN; ADMIN solo MEMBER; no auto-expulsión → **409** `USE_LEAVE_INSTEAD`; no expulsar al único OWNER → **409** `CANNOT_REMOVE_SOLE_OWNER`.
 - **LEFT** / **REMOVED** fijan `leftAt`; historial para atribución y liquidaciones en **[joinedAt, leftAt)**.
 - Deudas pendientes al salir: el miembro conserva participaciones, deudas y liquidaciones históricas. Saldar deudas **después de salir** está permitido (P-19); la UI avisa si el saldo neto ≠ 0 al leave/remove.
@@ -32,7 +32,7 @@ Criterio de cierre **Fase 4 (MVP):** espacios, invitaciones, leave/remove y espa
 
 - Solo **OWNER ACTIVE** inicia hacia miembro **ACTIVE** con rol **ADMIN** o **MEMBER**.
 - MVP **unilateral**, efecto inmediato: receptor → **OWNER**; antiguo OWNER → **ADMIN**.
-- Sin transferencia, el único OWNER no puede leave ni ser removed.
+- Sin transferencia, el único OWNER no puede leave ni ser removed mientras haya **otros** miembros ACTIVE.
 - Auditoría mínima en servidor (actor, receptor, espacio, timestamp).
 - Sin notificación por email a miembros en MVP.
 

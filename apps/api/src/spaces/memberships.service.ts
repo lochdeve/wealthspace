@@ -58,14 +58,17 @@ export class MembershipsService {
     this.assertSharedSpace(membership);
 
     if (membership.role === MembershipRole.OWNER) {
-      const ownerCount = await this.countActiveOwners(spaceId);
-      if (ownerCount <= 1) {
-        throw new ConflictException({
-          statusCode: 409,
-          code: 'CANNOT_LEAVE_AS_SOLE_OWNER',
-          message:
-            'Cannot leave while you are the only active owner (transfer ownership first)',
-        });
+      const activeCount = await this.countActiveMembers(spaceId);
+      if (activeCount > 1) {
+        const ownerCount = await this.countActiveOwners(spaceId);
+        if (ownerCount <= 1) {
+          throw new ConflictException({
+            statusCode: 409,
+            code: 'CANNOT_LEAVE_AS_SOLE_OWNER',
+            message:
+              'Cannot leave while you are the only active owner (transfer ownership first)',
+          });
+        }
       }
     }
 
@@ -212,6 +215,15 @@ export class MembershipsService {
         message: 'Membership lifecycle applies only to shared spaces',
       });
     }
+  }
+
+  private async countActiveMembers(spaceId: string): Promise<number> {
+    return this.prisma.spaceMembership.count({
+      where: {
+        spaceId,
+        status: MembershipStatus.ACTIVE,
+      },
+    });
   }
 
   private async countActiveOwners(spaceId: string): Promise<number> {

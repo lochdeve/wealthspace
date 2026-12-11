@@ -161,9 +161,36 @@ describe('Membership lifecycle (integration)', () => {
     expect(row?.leftAt).not.toBeNull();
   });
 
-  it('sole owner cannot leave', async () => {
+  it('last ACTIVE member can leave including sole owner (C-05)', async () => {
     const owner = await registerAndLogin('sole-owner');
     const shared = await createSharedSpace(owner.cookies);
+
+    await request(app.getHttpServer())
+      .post(`/api/v1/spaces/${shared.id}/membership/leave`)
+      .set('Cookie', owner.cookies)
+      .expect(204);
+
+    const list = await request(app.getHttpServer())
+      .get('/api/v1/spaces')
+      .set('Cookie', owner.cookies)
+      .expect(200);
+
+    const ids = (list.body as SpaceBody[]).map((s) => s.id);
+    expect(ids).not.toContain(shared.id);
+
+    const prisma = app.get(PrismaService);
+    const row = await prisma.spaceMembership.findFirst({
+      where: { spaceId: shared.id, userId: owner.userId },
+    });
+    expect(row?.status).toBe('LEFT');
+    expect(row?.leftAt).not.toBeNull();
+  });
+
+  it('sole owner cannot leave while other ACTIVE members remain', async () => {
+    const owner = await registerAndLogin('sole-owner-block');
+    const member = await registerAndLogin('sole-owner-block-member');
+    const shared = await createSharedSpace(owner.cookies);
+    await inviteAndAccept(owner.cookies, member, shared.id);
 
     await request(app.getHttpServer())
       .post(`/api/v1/spaces/${shared.id}/membership/leave`)
