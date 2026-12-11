@@ -20,7 +20,9 @@ export function SpaceSwitcher({ spaces, activeSpaceId }: SpaceSwitcherProps) {
   const pathname = usePathname();
   const { open, setOpen, ref } = useDisclosure<HTMLDivElement>();
 
-  const currentId = spaceIdFromPathname(pathname) ?? activeSpaceId ?? spaces[0]?.id ?? null;
+  const personalId = spaces.find((space) => space.type === 'PERSONAL')?.id ?? null;
+  const currentId =
+    spaceIdFromPathname(pathname) ?? activeSpaceId ?? personalId ?? spaces[0]?.id ?? null;
   const current = spaces.find((space) => space.id === currentId) ?? null;
 
   const selectSpace = useCallback(

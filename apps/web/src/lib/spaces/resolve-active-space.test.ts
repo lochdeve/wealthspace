@@ -42,6 +42,11 @@ describe('resolveActiveSpaceId', () => {
     await expect(resolveActiveSpaceId([personal, sharedA], personal.id)).resolves.toBe(personal.id);
   });
 
+  it('defaults to personal when cookie is empty', async () => {
+    vi.mocked(getActiveSpaceId).mockResolvedValue(null);
+    await expect(resolveActiveSpaceId([sharedA, personal], personal.id)).resolves.toBe(personal.id);
+  });
+
   it('uses first space when personal id is missing', async () => {
     vi.mocked(getActiveSpaceId).mockResolvedValue(null);
     await expect(resolveActiveSpaceId([sharedA], undefined)).resolves.toBe(sharedA.id);

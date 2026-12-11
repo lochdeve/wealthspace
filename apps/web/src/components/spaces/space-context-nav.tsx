@@ -18,8 +18,9 @@ type SpaceContextNavProps = {
  */
 export function SpaceContextNav({ spaces, activeSpaceId }: SpaceContextNavProps) {
   const pathname = usePathname();
+  const personalId = spaces.find((space) => space.type === 'PERSONAL')?.id ?? null;
   const currentId =
-    spaceIdFromPathname(pathname) ?? activeSpaceId ?? spaces[0]?.id ?? null;
+    spaceIdFromPathname(pathname) ?? activeSpaceId ?? personalId ?? spaces[0]?.id ?? null;
 
   if (!currentId) {
     return null;
