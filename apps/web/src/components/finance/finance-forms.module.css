@@ -5,6 +5,27 @@
   max-width: 28rem;
 }
 
+.formColumn {
+  min-width: 0;
+}
+
+.formColumn .form {
+  max-width: none;
+}
+
+.formPair {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--ws-space-5);
+  align-items: start;
+}
+
+@media (max-width: 40rem) {
+  .formPair {
+    grid-template-columns: 1fr;
+  }
+}
+
 .sectionTitle {
   font-size: var(--ws-text-lg);
   font-weight: var(--ws-weight-semibold);

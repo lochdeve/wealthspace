@@ -51,51 +51,53 @@ export function AccountDetailOperations({
               <p className={financeStyles.meta}>Ya hay un saldo inicial para esta cuenta.</p>
             )}
           </div>
-          <div>
-            <h3 className={financeStyles.legend}>Ingreso</h3>
-            {spaceType === 'SHARED' ? (
-              <section className={financeStyles.form} aria-labelledby="account-contribution-title">
-                <p id="account-contribution-title" className={financeStyles.meta}>
-                  Para ingresar dinero en la caja común con tu nombre como aportante, usa
-                  aportaciones (P-05). No genera deudas entre miembros.
-                </p>
-                <p>
-                  <Link href={contributeToAccountHref(spaceId, account.id)}>
-                    Aportar a esta cuenta común
-                  </Link>
-                </p>
-              </section>
-            ) : (
-              <RecordCashflowForm
-                spaceId={spaceId}
-                accountId={account.id}
-                kind="INCOME"
-                categories={incomeCategories}
-              />
-            )}
-          </div>
-          <div>
-            <h3 className={financeStyles.legend}>Gasto</h3>
-            {spaceType === 'SHARED' ? (
-              <section className={financeStyles.form} aria-labelledby="account-expense-title">
-                <p id="account-expense-title" className={financeStyles.meta}>
-                  En un espacio compartido, imputa el gasto a una persona con «Gasto individual»; el
-                  importe descuenta el saldo de esta cuenta.
-                </p>
-                <p>
-                  <Link href={individualExpenseHref(spaceId, account.id)}>
-                    Registrar gasto individual con esta cuenta
-                  </Link>
-                </p>
-              </section>
-            ) : (
-              <RecordCashflowForm
-                spaceId={spaceId}
-                accountId={account.id}
-                kind="EXPENSE"
-                categories={expenseCategories}
-              />
-            )}
+          <div className={financeStyles.formPair}>
+            <div className={financeStyles.formColumn}>
+              <h3 className={financeStyles.legend}>Ingreso</h3>
+              {spaceType === 'SHARED' ? (
+                <section className={financeStyles.form} aria-labelledby="account-contribution-title">
+                  <p id="account-contribution-title" className={financeStyles.meta}>
+                    Para ingresar dinero en la caja común con tu nombre como aportante, usa
+                    aportaciones (P-05). No genera deudas entre miembros.
+                  </p>
+                  <p>
+                    <Link href={contributeToAccountHref(spaceId, account.id)}>
+                      Aportar a esta cuenta común
+                    </Link>
+                  </p>
+                </section>
+              ) : (
+                <RecordCashflowForm
+                  spaceId={spaceId}
+                  accountId={account.id}
+                  kind="INCOME"
+                  categories={incomeCategories}
+                />
+              )}
+            </div>
+            <div className={financeStyles.formColumn}>
+              <h3 className={financeStyles.legend}>Gasto</h3>
+              {spaceType === 'SHARED' ? (
+                <section className={financeStyles.form} aria-labelledby="account-expense-title">
+                  <p id="account-expense-title" className={financeStyles.meta}>
+                    En un espacio compartido, imputa el gasto a una persona con «Gasto individual»;
+                    el importe descuenta el saldo de esta cuenta.
+                  </p>
+                  <p>
+                    <Link href={individualExpenseHref(spaceId, account.id)}>
+                      Registrar gasto individual con esta cuenta
+                    </Link>
+                  </p>
+                </section>
+              ) : (
+                <RecordCashflowForm
+                  spaceId={spaceId}
+                  accountId={account.id}
+                  kind="EXPENSE"
+                  categories={expenseCategories}
+                />
+              )}
+            </div>
           </div>
           <div>
             <h3 className={financeStyles.legend}>Transferencia</h3>
