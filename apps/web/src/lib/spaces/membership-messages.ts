@@ -3,7 +3,7 @@ import { userErrorMessage } from '@/lib/api/errors';
 const MEMBERSHIP_ERROR_MESSAGES: Record<string, string> = {
   SPACE_NOT_SHARED: 'Solo puedes salir o gestionar miembros en espacios compartidos.',
   CANNOT_LEAVE_AS_SOLE_OWNER:
-    'Eres el único propietario. Transfiere el ownership a otra persona antes de salir.',
+    'Hay otras personas activas en el espacio y eres el único propietario. Transfiere el ownership a alguien activo antes de salir.',
   TRANSFER_TO_SELF: 'No puedes transferirte el ownership a ti mismo.',
   TRANSFER_TARGET_NOT_ELIGIBLE:
     'Solo puedes transferir el ownership a un administrador o miembro activo.',

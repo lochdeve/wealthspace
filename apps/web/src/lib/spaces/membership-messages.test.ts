@@ -2,12 +2,13 @@ import { ApiError, GENERIC_ERROR_MESSAGE } from '@/lib/api/errors';
 import { membershipActionErrorMessage } from '@/lib/spaces/membership-messages';
 
 describe('membershipActionErrorMessage', () => {
-  it('hints transfer for sole owner leave', () => {
+  it('hints transfer only when other ACTIVE remain (C-05)', () => {
     const error = new ApiError(409, {
       code: 'CANNOT_LEAVE_AS_SOLE_OWNER',
       message: 'raw',
     });
     const message = membershipActionErrorMessage(error);
+    expect(message).toMatch(/otras personas activas/i);
     expect(message).toMatch(/Transfiere el ownership/i);
   });
 

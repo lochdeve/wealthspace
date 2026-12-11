@@ -79,12 +79,14 @@ export function LeaveSpaceButton({
         Abandonar espacio
       </p>
       <p className={pageStyles.dangerZoneLead}>
-        Dejarás de acceder a «{spaceName}». Un propietario puede invitarte de nuevo.
+        {isSoleActiveMember(activeMemberCount)
+          ? `Dejarás de acceder a «${spaceName}». Como eres la única persona activa, el espacio quedará sin miembros hasta una nueva invitación.`
+          : `Dejarás de acceder a «${spaceName}». Un propietario puede invitarte de nuevo.`}
       </p>
       {isSoleActiveMember(activeMemberCount) ? (
         <p className={ui.alert} role="status">
-          Eres la única persona activa. Si sales, el espacio quedará sin miembros hasta una nueva
-          invitación (C-05).
+          Eres la única persona activa. Si sales, el espacio quedará vacío de miembros activos; los
+          datos históricos se conservan (C-05).
         </p>
       ) : null}
       {error ? (
