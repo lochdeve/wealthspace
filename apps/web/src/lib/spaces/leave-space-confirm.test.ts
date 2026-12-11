@@ -10,10 +10,11 @@ describe('leave-space-confirm', () => {
     expect(isSoleActiveMember(2)).toBe(false);
   });
 
-  it('appends C-05 warning for sole active member', () => {
+  it('appends last-active warning for sole active member', () => {
     const base = '¿Salir?';
     expect(appendLastActiveMemberLeaveNotice(base, 2)).toBe(base);
-    expect(appendLastActiveMemberLeaveNotice(base, 1)).toContain('C-05');
+    expect(appendLastActiveMemberLeaveNotice(base, 1)).toContain('ATENCIÓN');
     expect(appendLastActiveMemberLeaveNotice(base, 1)).toContain('única persona activa');
+    expect(appendLastActiveMemberLeaveNotice(base, 1)).not.toContain('C-05');
   });
 });

@@ -10,7 +10,7 @@ export function appendLastActiveMemberLeaveNotice(
   if (!isSoleActiveMember(activeMemberCount)) {
     return baseMessage;
   }
-  return `${baseMessage}\n\nATENCIÓN (C-05): Eres la única persona activa en este espacio. Si sales, no quedará nadie con acceso hasta que alguien acepte una invitación. Los datos históricos se conservan.`;
+  return `${baseMessage}\n\nATENCIÓN: Eres la única persona activa en este espacio. Si sales, no quedará nadie con acceso hasta que alguien acepte una invitación. Los datos históricos se conservan.`;
 }
 
 export const LAST_ACTIVE_LEAVE_SECOND_CONFIRM =

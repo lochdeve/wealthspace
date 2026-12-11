@@ -86,7 +86,7 @@ export function LeaveSpaceButton({
       {isSoleActiveMember(activeMemberCount) ? (
         <p className={ui.alert} role="status">
           Eres la única persona activa. Si sales, el espacio quedará vacío de miembros activos; los
-          datos históricos se conservan (C-05).
+          datos históricos se conservan.
         </p>
       ) : null}
       {error ? (
