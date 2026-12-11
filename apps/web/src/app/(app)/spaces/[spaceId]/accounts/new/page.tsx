@@ -26,18 +26,22 @@ export default async function NewAccountPage({ params }: PageProps) {
   }
 
   return (
-    <article aria-labelledby="new-account-title">
+    <article className={styles.centeredFormPage} aria-labelledby="new-account-title">
       <SyncActiveSpace spaceId={space.id} />
-      <BackLink href={`/spaces/${spaceId}/accounts`}>Cuentas</BackLink>
-      <header className={styles.pageHeader}>
-        <div>
-          <h1 id="new-account-title" className={styles.title}>
-            Nueva cuenta
-          </h1>
-          <p className={styles.lead}>Moneda fija tras la creación.</p>
-        </div>
-      </header>
-      <CreateAccountForm spaceId={spaceId} defaultCurrency={space.displayCurrency ?? 'EUR'} />
+      <div className={styles.centeredFormBack}>
+        <BackLink href={`/spaces/${spaceId}/accounts`}>Cuentas</BackLink>
+      </div>
+      <div className={styles.centeredFormPanel}>
+        <header className={styles.pageHeader}>
+          <div>
+            <h1 id="new-account-title" className={styles.title}>
+              Nueva cuenta
+            </h1>
+            <p className={styles.lead}>Moneda fija tras la creación.</p>
+          </div>
+        </header>
+        <CreateAccountForm spaceId={spaceId} defaultCurrency={space.displayCurrency ?? 'EUR'} />
+      </div>
     </article>
   );
 }

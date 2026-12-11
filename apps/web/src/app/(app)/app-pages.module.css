@@ -218,3 +218,31 @@
   line-height: var(--ws-leading-normal);
   color: var(--ws-text-secondary);
 }
+
+/* Single short form pages: center header + form in the viewport. */
+.centeredFormPage {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: min(32rem, calc(100svh - 10rem));
+  width: 100%;
+}
+
+.centeredFormPanel {
+  width: 100%;
+  max-width: 28rem;
+}
+
+.centeredFormPanel .pageHeader {
+  margin-bottom: var(--ws-space-5);
+  text-align: center;
+  justify-content: center;
+}
+
+.centeredFormBack {
+  align-self: flex-start;
+  width: 100%;
+  max-width: 28rem;
+  margin-bottom: var(--ws-space-3);
+}
