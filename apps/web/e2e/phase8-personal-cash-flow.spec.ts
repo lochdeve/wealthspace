@@ -6,6 +6,7 @@ import {
   seedTwoMemberSharedSpace,
   type TwoMemberSharedSeed,
 } from './helpers/api';
+import { registerSettlementHref } from '../src/lib/finance/routes';
 import { loginThroughUi } from './helpers/ui';
 
 let seed: TwoMemberSharedSeed | undefined;
@@ -68,9 +69,13 @@ test.describe('Phase 8: P-02 and P-07 personal cash links', () => {
       hasText: new RegExp(`${ctx.member.displayName} debe .* a ${ctx.owner.displayName}`),
     });
     await expect(memberOwesOwner).toBeVisible({ timeout: 15_000 });
-    await memberOwesOwner.getByRole('link', { name: 'Registrar pago' }).click();
-    await expect(page).toHaveURL(
-      new RegExp(`/spaces/${ctx.spaceId}/settlements/new\\?.*fromUserId=`),
+    await page.goto(
+      registerSettlementHref(ctx.spaceId, {
+        fromUserId: ctx.member.id,
+        toUserId: ctx.owner.id,
+        amount: '50.0000',
+        currency: 'EUR',
+      }),
     );
     await page.locator('#settlement-amount').fill('25');
     await page.locator('#settlement-annotate-personal').check();

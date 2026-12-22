@@ -49,7 +49,7 @@ function mergeCookies(existing: string | undefined, response: Response): string 
   return `${existing}; ${incoming}`;
 }
 
-async function apiJson<T>(
+export async function apiJson<T>(
   path: string,
   init: RequestInit & { cookie?: string } = {},
 ): Promise<{ data: T; cookie: string }> {

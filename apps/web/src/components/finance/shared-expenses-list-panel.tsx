@@ -2,11 +2,7 @@ import Link from 'next/link';
 import type { SharedExpenseDetail } from '@/lib/api/shared-expense-types';
 import { expenseTitle, splitModeLabel } from '@/lib/finance/shared-expense-view';
 import { formatMoneyAmount } from '@/lib/finance/format-money';
-import {
-  sharedExpenseDetailHref,
-  sharedExpensesHref,
-  sharedExpenseHref,
-} from '@/lib/finance/routes';
+import { sharedExpenseDetailHref, sharedExpensesHref } from '@/lib/finance/routes';
 import styles from './finance-forms.module.css';
 
 type SharedExpensesListPanelProps = {
@@ -21,27 +17,34 @@ export function SharedExpensesListPanel({
   includeVoided,
 }: SharedExpensesListPanelProps) {
   return (
-    <section aria-labelledby="shared-expenses-list-title">
-      <h2 id="shared-expenses-list-title" className={styles.sectionTitle}>
-        Gastos compartidos
-      </h2>
-      <nav className={styles.inlineActions} aria-label="Filtros del listado">
-        <Link
-          href={sharedExpensesHref(spaceId)}
-          aria-current={includeVoided ? undefined : 'page'}
-          style={{ fontWeight: includeVoided ? undefined : 600 }}
-        >
-          Activos
-        </Link>
-        <Link
-          href={sharedExpensesHref(spaceId, { includeVoided: true })}
-          aria-current={includeVoided ? 'page' : undefined}
-          style={{ fontWeight: includeVoided ? 600 : undefined }}
-        >
-          Incluir anulados
-        </Link>
-        <Link href={sharedExpenseHref(spaceId)}>Registrar gasto</Link>
-      </nav>
+    <section aria-labelledby="shared-expenses-list-label">
+      <div className={styles.txFilters}>
+        <div className={styles.txFilterRow}>
+          <p className={styles.txFilterLegend} id="shared-expenses-list-label">
+            Mostrar
+          </p>
+          <nav
+            className={styles.txFilterChips}
+            aria-labelledby="shared-expenses-list-label"
+            aria-label="Filtrar gastos compartidos"
+          >
+            <Link
+              href={sharedExpensesHref(spaceId)}
+              className={includeVoided ? styles.txFilterChip : styles.txFilterChipActive}
+              aria-current={includeVoided ? undefined : 'page'}
+            >
+              Activos
+            </Link>
+            <Link
+              href={sharedExpensesHref(spaceId, { includeVoided: true })}
+              className={includeVoided ? styles.txFilterChipActive : styles.txFilterChip}
+              aria-current={includeVoided ? 'page' : undefined}
+            >
+              Incluir anulados
+            </Link>
+          </nav>
+        </div>
+      </div>
       {expenses.length === 0 ? (
         <p className={styles.meta}>
           {includeVoided

@@ -5,6 +5,7 @@ import {
   seedTwoMemberSharedSpace,
   type TwoMemberSharedSeed,
 } from './helpers/api';
+import { registerSettlementHref } from '../src/lib/finance/routes';
 import { loginThroughUi } from './helpers/ui';
 
 let seed: TwoMemberSharedSeed | undefined;
@@ -54,15 +55,13 @@ test.describe('SHARED: expense, balances, partial settlement, void', () => {
       ),
     ).toBeVisible();
 
-    await page
-      .getByRole('listitem')
-      .filter({
-        hasText: new RegExp(`${ctx.member.displayName} debe .*60.* a ${ctx.owner.displayName}`),
-      })
-      .getByRole('link', { name: 'Registrar pago' })
-      .click();
-    await expect(page).toHaveURL(
-      new RegExp(`/spaces/${ctx.spaceId}/settlements/new\\?.*fromUserId=`),
+    await page.goto(
+      registerSettlementHref(ctx.spaceId, {
+        fromUserId: ctx.member.id,
+        toUserId: ctx.owner.id,
+        amount: '60.0000',
+        currency: 'EUR',
+      }),
     );
 
     await page.locator('#settlement-amount').fill('15');

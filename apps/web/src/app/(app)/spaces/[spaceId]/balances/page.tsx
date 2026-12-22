@@ -68,13 +68,7 @@ export default async function SpaceBalancesPage({ params }: PageProps) {
         members={members}
         personalAccounts={personalAccounts}
       />
-      <SpaceBalancesPanel
-        spaceId={spaceId}
-        balances={balances}
-        members={members}
-        viewerUserId={user.id}
-        actorRole={space.role}
-      />
+      <SpaceBalancesPanel balances={balances} members={members} viewerUserId={user.id} />
     </section>
   );
 }

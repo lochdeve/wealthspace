@@ -8,7 +8,7 @@ import type { Settlement } from '@/lib/api/settlement-types';
 import type { MembershipRole, SpaceMember } from '@/lib/api/space-types';
 import { voidSettlement } from '@/lib/api/settlements';
 import { formatMoneyAmount } from '@/lib/finance/format-money';
-import { registerSettlementHref, settlementsHref } from '@/lib/finance/routes';
+import { settlementsHref } from '@/lib/finance/routes';
 import {
   settlementActionErrorMessage,
   settlementWarningMessage,
@@ -79,10 +79,7 @@ export function SettlementsListPanel({
   }
 
   return (
-    <section aria-labelledby="settlements-list-title">
-      <h2 id="settlements-list-title" className={styles.sectionTitle}>
-        Liquidaciones
-      </h2>
+    <section aria-labelledby="settlements-list-label">
       <p className={styles.meta}>Wealthspace no realiza ni verifica pagos.</p>
       {warningCode ? (
         <p className={ui.alert} role="status">
@@ -96,23 +93,33 @@ export function SettlementsListPanel({
         members={members}
         personalAccounts={personalAccounts}
       />
-      <nav className={styles.inlineActions} aria-label="Filtros">
-        <Link
-          href={settlementsHref(spaceId)}
-          aria-current={includeVoided ? undefined : 'page'}
-          style={{ fontWeight: includeVoided ? undefined : 600 }}
-        >
-          Activas
-        </Link>
-        <Link
-          href={settlementsHref(spaceId, { includeVoided: true })}
-          aria-current={includeVoided ? 'page' : undefined}
-          style={{ fontWeight: includeVoided ? 600 : undefined }}
-        >
-          Incluir anuladas
-        </Link>
-        <Link href={registerSettlementHref(spaceId)}>Registrar pago</Link>
-      </nav>
+      <div className={styles.txFilters}>
+        <div className={styles.txFilterRow}>
+          <p className={styles.txFilterLegend} id="settlements-list-label">
+            Mostrar
+          </p>
+          <nav
+            className={styles.txFilterChips}
+            aria-labelledby="settlements-list-label"
+            aria-label="Filtrar liquidaciones"
+          >
+            <Link
+              href={settlementsHref(spaceId)}
+              className={includeVoided ? styles.txFilterChip : styles.txFilterChipActive}
+              aria-current={includeVoided ? undefined : 'page'}
+            >
+              Activas
+            </Link>
+            <Link
+              href={settlementsHref(spaceId, { includeVoided: true })}
+              className={includeVoided ? styles.txFilterChipActive : styles.txFilterChip}
+              aria-current={includeVoided ? 'page' : undefined}
+            >
+              Incluir anuladas
+            </Link>
+          </nav>
+        </div>
+      </div>
       {panelError ? (
         <p className={ui.alert} role="alert">
           {panelError}

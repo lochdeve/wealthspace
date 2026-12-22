@@ -1,9 +1,6 @@
-import Link from 'next/link';
 import type { SpaceBalances } from '@/lib/api/balance-types';
-import type { MembershipRole, SpaceMember } from '@/lib/api/space-types';
+import type { SpaceMember } from '@/lib/api/space-types';
 import { debtLine, memberNetSummary, viewerAffectedByDebt } from '@/lib/finance/balance-view';
-import { registerSettlementHref } from '@/lib/finance/routes';
-import { canRegisterSettlement } from '@/lib/finance/settlement-permissions';
 import { Amount } from '@/components/ui/amount';
 import styles from './finance-forms.module.css';
 
@@ -19,11 +16,9 @@ const PAYMENT_DISCLAIMER =
   'Wealthspace no realiza ni verifica pagos. Una liquidación es una anotación de buena fe.';
 
 type SpaceBalancesPanelProps = {
-  spaceId: string;
   balances: SpaceBalances;
   members: SpaceMember[];
   viewerUserId: string;
-  actorRole: MembershipRole;
 };
 
 function memberName(members: SpaceMember[], userId: string): string {
@@ -31,11 +26,9 @@ function memberName(members: SpaceMember[], userId: string): string {
 }
 
 export function SpaceBalancesPanel({
-  spaceId,
   balances,
   members,
   viewerUserId,
-  actorRole,
 }: SpaceBalancesPanelProps) {
   if (balances.currencies.length === 0) {
     return (
@@ -57,11 +50,11 @@ export function SpaceBalancesPanel({
       <p className={styles.meta}>{PAYMENT_DISCLAIMER}</p>
       {balances.currencies.map((bucket) => (
         <div key={bucket.currency} className={styles.metaBox}>
-          <h3 className={styles.legend}>Moneda {bucket.currency}</h3>
+          <h3 className={styles.balanceCurrencyHeading}>Moneda {bucket.currency}</h3>
           {bucket.debts.length === 0 ? (
             <p className={styles.meta}>Sin deudas directas en esta moneda.</p>
           ) : (
-            <ul className={styles.list}>
+            <ul className={`${styles.list} ${styles.balanceDebtsList}`}>
               {bucket.debts.map((debt) => {
                 const highlight = viewerAffectedByDebt(
                   viewerUserId,
@@ -70,12 +63,6 @@ export function SpaceBalancesPanel({
                 );
                 const fromName = memberName(members, debt.fromUserId);
                 const toName = memberName(members, debt.toUserId);
-                const canRegister = canRegisterSettlement(
-                  actorRole,
-                  viewerUserId,
-                  debt.fromUserId,
-                  debt.toUserId,
-                );
                 return (
                   <li
                     key={`${debt.fromUserId}-${debt.toUserId}`}
@@ -86,28 +73,14 @@ export function SpaceBalancesPanel({
                     <div className={styles.listItemHeader}>
                       <span>{debtLine(fromName, toName, debt.amount, bucket.currency)}</span>
                     </div>
-                    {canRegister ? (
-                      <p>
-                        <Link
-                          href={registerSettlementHref(spaceId, {
-                            fromUserId: debt.fromUserId,
-                            toUserId: debt.toUserId,
-                            amount: debt.amount,
-                            currency: bucket.currency,
-                          })}
-                        >
-                          Registrar pago
-                        </Link>
-                      </p>
-                    ) : null}
                   </li>
                 );
               })}
             </ul>
           )}
           {bucket.members.length > 0 ? (
-            <>
-              <p className={styles.legend}>Saldo neto por miembro</p>
+            <div className={styles.balanceMemberNetsBlock}>
+              <h4 className={styles.balanceSubsectionTitle}>Saldo neto por miembro</h4>
               <ul className={styles.list}>
                 {bucket.members.map((row) => {
                   const highlight = row.userId === viewerUserId;
@@ -127,7 +100,7 @@ export function SpaceBalancesPanel({
                   );
                 })}
               </ul>
-            </>
+            </div>
           ) : null}
         </div>
       ))}

@@ -11,7 +11,8 @@
     "test": "vitest run",
     "test:cov": "vitest run --coverage",
     "test:watch": "vitest",
-    "test:e2e": "playwright test"
+    "test:e2e": "playwright test",
+    "capture:portfolio": "playwright test capture-portfolio-screenshots --workers=1"
   },
   "dependencies": {
     "next": "16.4.5",

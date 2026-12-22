@@ -555,8 +555,34 @@
 
 .metaBox {
   margin-top: var(--ws-space-6);
-  padding-top: var(--ws-space-4);
+  padding-top: var(--ws-space-5);
   border-top: 1px solid var(--ws-border);
+}
+
+.balanceCurrencyHeading {
+  margin: 0 0 var(--ws-space-4);
+  font-size: var(--ws-text-base);
+  font-weight: var(--ws-weight-semibold);
+  color: var(--ws-text);
+}
+
+.balanceDebtsList {
+  margin-bottom: 0;
+}
+
+.balanceMemberNetsBlock {
+  margin-top: var(--ws-space-6);
+  padding-top: var(--ws-space-5);
+  border-top: 1px solid var(--ws-border);
+}
+
+.balanceSubsectionTitle {
+  margin: 0 0 var(--ws-space-3);
+  font-size: var(--ws-text-xs);
+  font-weight: var(--ws-weight-semibold);
+  color: var(--ws-text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
 }
 
 .fieldset {
