@@ -6,13 +6,14 @@
     "dev": "next dev --turbopack -p 3000",
     "build": "next build",
     "start": "next start",
+    "start:portfolio": "next start -p 3010",
     "lint": "eslint . --max-warnings 0",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "test:cov": "vitest run --coverage",
     "test:watch": "vitest",
     "test:e2e": "playwright test",
-    "capture:portfolio": "playwright test capture-portfolio-screenshots --workers=1"
+    "capture:portfolio": "NEXT_PUBLIC_API_URL=http://localhost:3010 API_PROXY_TARGET=http://localhost:3001 next build && playwright test -c playwright.portfolio.config.ts"
   },
   "dependencies": {
     "next": "16.4.5",

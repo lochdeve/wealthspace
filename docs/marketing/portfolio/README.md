@@ -20,7 +20,9 @@ Los datos de demo usan nombres ficticios (Ana, Carlos, «Piso compartido», «Ce
 
 ## Regenerar en local
 
-Requisitos: Postgres (`docker compose up -d`), API en `:3001`, web en `:3000` (o dejar que Playwright reutilice `pnpm dev`).
+Requisitos: Postgres (`docker compose up -d`), API en `:3001` (`NEXT_PUBLIC_API_URL` en `apps/web/.env.local`).
+
+El comando hace **`next build`** con `NEXT_PUBLIC_API_URL=http://localhost:3010` y proxy a la API en `:3001`, y arranca **`next start`** en el puerto `3010` (sin el indicador «N» de desarrollo). No hace falta tener `pnpm dev` en marcha; solo la API en `:3001`.
 
 ```bash
 # Desde la raíz del monorepo
