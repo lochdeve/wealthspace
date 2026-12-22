@@ -4,6 +4,7 @@ import { getSpaceWithCookie } from '@/lib/api/spaces';
 import { CreateAccountForm } from '@/components/finance/create-account-form';
 import { SyncActiveSpace } from '@/components/spaces/sync-active-space';
 import { BackLink } from '@/components/ui/back-link';
+import { FormModalPage } from '@/components/ui/form-modal-page';
 import styles from '@/app/(app)/app-pages.module.css';
 
 type PageProps = {
@@ -40,7 +41,13 @@ export default async function NewAccountPage({ params }: PageProps) {
             <p className={styles.lead}>Moneda fija tras la creación.</p>
           </div>
         </header>
-        <CreateAccountForm spaceId={spaceId} defaultCurrency={space.displayCurrency ?? 'EUR'} />
+        <FormModalPage
+          title="Nueva cuenta"
+          description="Moneda fija tras la creación."
+          closeHref={`/spaces/${spaceId}/accounts`}
+        >
+          <CreateAccountForm spaceId={spaceId} defaultCurrency={space.displayCurrency ?? 'EUR'} />
+        </FormModalPage>
       </div>
     </article>
   );

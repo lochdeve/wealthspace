@@ -65,6 +65,179 @@
   margin: 0;
 }
 
+.textLink {
+  color: var(--ws-brand);
+  font-weight: var(--ws-weight-medium);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  cursor: pointer;
+}
+
+.textLink:hover {
+  color: var(--ws-brand-strong);
+}
+
+/* ----- Select menu (sustituye <select> nativo) ----- */
+.selectMenu {
+  position: relative;
+  width: 100%;
+  min-width: 0;
+}
+
+.selectMenuTrigger {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--ws-space-2);
+  width: 100%;
+  padding: 0.625rem 0.75rem;
+  border-radius: var(--ws-radius-sm);
+  border: 1px solid var(--ws-border-strong);
+  background: var(--ws-surface-elevated);
+  font: inherit;
+  font-size: var(--ws-text-sm);
+  color: var(--ws-text);
+  cursor: pointer;
+  text-align: left;
+  transition:
+    border-color 0.15s ease,
+    box-shadow 0.15s ease;
+}
+
+.selectMenuTrigger:hover:not(:disabled) {
+  border-color: color-mix(in srgb, var(--ws-brand) 45%, var(--ws-border-strong));
+}
+
+.selectMenuTrigger:focus-visible {
+  outline: none;
+  border-color: var(--ws-brand);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--ws-brand) 25%, transparent);
+}
+
+.selectMenuTrigger:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.selectMenuTriggerInvalid {
+  border-color: var(--ws-negative);
+}
+
+.selectMenuValue {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.selectMenuChevron {
+  flex: none;
+  color: var(--ws-text-muted);
+  font-size: var(--ws-text-xs);
+}
+
+.selectMenuPanel,
+.selectMenuPanelAbove {
+  position: absolute;
+  z-index: 20;
+  left: 0;
+  right: 0;
+  padding: var(--ws-space-2);
+  border-radius: var(--ws-radius-md);
+  border: 1px solid var(--ws-border);
+  background: var(--ws-surface-elevated);
+  box-shadow: var(--ws-shadow-lg);
+}
+
+.selectMenuPanel {
+  top: calc(100% + var(--ws-space-1));
+}
+
+.selectMenuPanelAbove {
+  bottom: calc(100% + var(--ws-space-1));
+}
+
+.selectMenuSearch {
+  margin-bottom: var(--ws-space-2);
+}
+
+.selectMenuList {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  max-height: 12rem;
+  overflow-y: auto;
+}
+
+.selectMenuHeader {
+  margin: var(--ws-space-2) 0 var(--ws-space-1);
+  padding: 0 0.65rem;
+  font-size: var(--ws-text-xs);
+  font-weight: var(--ws-weight-semibold);
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  color: var(--ws-text-muted);
+}
+
+.selectMenuHeader:first-child {
+  margin-top: 0;
+}
+
+.selectMenuOption,
+.selectMenuOptionActive {
+  display: block;
+  width: 100%;
+  padding: 0.5rem 0.65rem;
+  border: none;
+  border-radius: var(--ws-radius-sm);
+  background: transparent;
+  font: inherit;
+  font-size: var(--ws-text-sm);
+  text-align: left;
+  color: var(--ws-text-secondary);
+  cursor: pointer;
+}
+
+.selectMenuOptionIndented {
+  padding-left: 1.35rem;
+}
+
+.selectMenuOption:hover {
+  background: color-mix(in srgb, var(--ws-text) 7%, transparent);
+  color: var(--ws-text);
+}
+
+.selectMenuOptionActive {
+  font-weight: var(--ws-weight-semibold);
+  color: var(--ws-brand-strong);
+  background: color-mix(in srgb, var(--ws-brand) 10%, var(--ws-surface-elevated));
+}
+
+.selectMenuOption:focus-visible,
+.selectMenuOptionActive:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--ws-brand) 35%, transparent);
+}
+
+.selectMenuEmpty {
+  margin: var(--ws-space-1) 0 0;
+  padding: 0 0.65rem;
+  font-size: var(--ws-text-sm);
+  color: var(--ws-text-muted);
+}
+
+.selectMenuFooter {
+  margin-top: var(--ws-space-2);
+  padding: var(--ws-space-2) 0.65rem 0;
+  border-top: 1px solid var(--ws-border);
+  font-size: var(--ws-text-sm);
+}
+
+/* Inline toolbar select (p. ej. filtro cuenta en movimientos) */
+.selectMenuInline {
+  max-width: 22rem;
+}
+
 /* ----- Buttons ----- */
 .button,
 .buttonSecondary,
@@ -533,4 +706,178 @@
   border: none;
   border-top: 1px solid var(--ws-border);
   margin: var(--ws-space-5) 0;
+}
+
+/* ----- Modal ----- */
+.modalOverlay {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  display: grid;
+  place-items: center;
+  padding: var(--ws-space-4);
+  background: color-mix(in srgb, var(--ws-text) 45%, transparent);
+}
+
+.modalOverlayRaised {
+  z-index: 60;
+}
+
+.modalDialog {
+  width: min(100%, 28rem);
+  max-height: min(90svh, 40rem);
+  overflow: auto;
+  padding: var(--ws-space-5);
+  border-radius: var(--ws-radius-lg);
+  border: 1px solid var(--ws-border);
+  background: var(--ws-surface-elevated);
+  box-shadow: var(--ws-shadow-lg);
+}
+
+.modalDialogLg {
+  width: min(100%, 40rem);
+  max-height: min(92svh, 52rem);
+}
+
+.modalHeader {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--ws-space-3);
+  margin-bottom: var(--ws-space-4);
+}
+
+.modalHeaderText {
+  min-width: 0;
+}
+
+.modalTitle {
+  margin: 0;
+  font-size: var(--ws-text-xl);
+  font-weight: var(--ws-weight-semibold);
+  line-height: var(--ws-leading-tight);
+}
+
+.modalDescription {
+  margin: var(--ws-space-2) 0 0;
+  font-size: var(--ws-text-sm);
+  color: var(--ws-text-secondary);
+  line-height: var(--ws-leading-normal);
+}
+
+.modalClose {
+  flex: none;
+  display: inline-grid;
+  place-items: center;
+  width: 2rem;
+  height: 2rem;
+  border: none;
+  border-radius: var(--ws-radius-sm);
+  background: transparent;
+  color: var(--ws-text-muted);
+  font-size: var(--ws-text-lg);
+  cursor: pointer;
+}
+
+.modalClose:hover {
+  background: color-mix(in srgb, var(--ws-text) 8%, transparent);
+  color: var(--ws-text);
+}
+
+.modalClose:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--ws-brand) 35%, transparent);
+}
+
+.modalBody {
+  min-width: 0;
+}
+
+.modalBody form {
+  max-width: none;
+  width: 100%;
+}
+
+/* ----- Drawer ----- */
+.drawerOverlay {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  display: flex;
+  justify-content: flex-end;
+  background: color-mix(in srgb, var(--ws-text) 40%, transparent);
+}
+
+.drawerPanel {
+  display: flex;
+  flex-direction: column;
+  width: min(100%, 24rem);
+  max-height: 100%;
+  border-left: 1px solid var(--ws-border);
+  background: var(--ws-surface-elevated);
+  box-shadow: var(--ws-shadow-lg);
+}
+
+.drawerHeader {
+  flex: none;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--ws-space-3);
+  padding: var(--ws-space-4) var(--ws-space-5);
+  border-bottom: 1px solid var(--ws-border);
+}
+
+.drawerHeaderText {
+  min-width: 0;
+}
+
+.drawerTitle {
+  margin: 0;
+  font-size: var(--ws-text-xl);
+  font-weight: var(--ws-weight-semibold);
+  line-height: var(--ws-leading-tight);
+}
+
+.drawerDescription {
+  margin: var(--ws-space-2) 0 0;
+  font-size: var(--ws-text-sm);
+  color: var(--ws-text-secondary);
+  line-height: var(--ws-leading-normal);
+}
+
+.drawerClose {
+  flex: none;
+  display: inline-grid;
+  place-items: center;
+  width: 2rem;
+  height: 2rem;
+  border: none;
+  border-radius: var(--ws-radius-sm);
+  background: transparent;
+  color: var(--ws-text-muted);
+  font-size: var(--ws-text-lg);
+  cursor: pointer;
+}
+
+.drawerClose:hover {
+  background: color-mix(in srgb, var(--ws-text) 8%, transparent);
+  color: var(--ws-text);
+}
+
+.drawerClose:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--ws-brand) 35%, transparent);
+}
+
+.drawerBody {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  padding: var(--ws-space-4) var(--ws-space-5) var(--ws-space-6);
+}
+
+.drawerBody form {
+  max-width: none;
+  width: 100%;
 }

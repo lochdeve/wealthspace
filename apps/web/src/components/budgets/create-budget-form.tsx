@@ -5,15 +5,20 @@ import { type FormEvent, useMemo, useState } from 'react';
 import { createBudget } from '@/lib/api/budgets';
 import type { Category } from '@/lib/api/finance-types';
 import { financeActionErrorMessage } from '@/lib/finance/finance-messages';
+import { CategorySelectField } from '@/components/finance/category-select-field';
 import { Button } from '@/components/ui/button';
 import { Field, TextInput } from '@/components/ui/field';
-import styles from '@/components/finance/finance-forms.module.css';
 import ui from '@/components/ui/ui.module.css';
+import styles from '@/components/finance/finance-forms.module.css';
 
 type CreateBudgetFormProps = {
   spaceId: string;
   defaultCurrency?: string;
+  defaultPeriodStart?: string;
+  defaultPeriodEnd?: string;
   expenseCategories: Category[];
+  hideTitle?: boolean;
+  onSuccess?: () => void;
 };
 
 function defaultPeriodBounds(): { periodStart: string; periodEnd: string } {
@@ -30,10 +35,19 @@ function defaultPeriodBounds(): { periodStart: string; periodEnd: string } {
 export function CreateBudgetForm({
   spaceId,
   defaultCurrency = 'EUR',
+  defaultPeriodStart,
+  defaultPeriodEnd,
   expenseCategories,
+  hideTitle = false,
+  onSuccess,
 }: CreateBudgetFormProps) {
   const router = useRouter();
-  const initialPeriod = useMemo(() => defaultPeriodBounds(), []);
+  const initialPeriod = useMemo(() => {
+    if (defaultPeriodStart && defaultPeriodEnd) {
+      return { periodStart: defaultPeriodStart, periodEnd: defaultPeriodEnd };
+    }
+    return defaultPeriodBounds();
+  }, [defaultPeriodStart, defaultPeriodEnd]);
   const [name, setName] = useState('');
   const [amount, setAmount] = useState('');
   const [currency, setCurrency] = useState(defaultCurrency);
@@ -81,6 +95,7 @@ export function CreateBudgetForm({
       setName('');
       setAmount('');
       router.refresh();
+      onSuccess?.();
     } catch (error) {
       setFormError(financeActionErrorMessage(error));
     } finally {
@@ -90,7 +105,7 @@ export function CreateBudgetForm({
 
   return (
     <form className={styles.form} onSubmit={handleSubmit} noValidate>
-      <h3 className={styles.sectionTitle}>Nuevo presupuesto</h3>
+      {hideTitle ? null : <h3 className={styles.sectionTitle}>Nuevo presupuesto</h3>}
       {formError ? (
         <p className={ui.alert} role="alert">
           {formError}
@@ -150,23 +165,16 @@ export function CreateBudgetForm({
           required
         />
       </Field>
-      {expenseCategories.length > 0 ? (
-        <Field id="budget-category" label="Categoría (opcional)">
-          <select
-            id="budget-category"
-            value={categoryId}
-            onChange={(event) => setCategoryId(event.target.value)}
-            disabled={pending}
-          >
-            <option value="">Sin categoría</option>
-            {expenseCategories.map((category) => (
-              <option key={category.id} value={category.id}>
-                {category.name}
-              </option>
-            ))}
-          </select>
-        </Field>
-      ) : null}
+      <CategorySelectField
+        id="budget-category"
+        spaceId={spaceId}
+        categories={expenseCategories}
+        categoryType="EXPENSE"
+        value={categoryId}
+        onChange={setCategoryId}
+        disabled={pending}
+        menuOpensAbove
+      />
       <Button type="submit" disabled={pending}>
         {pending ? 'Guardando…' : 'Crear presupuesto'}
       </Button>

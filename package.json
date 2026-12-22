@@ -5,7 +5,7 @@
   "description": "Personal and shared finance management — monorepo",
   "packageManager": "pnpm@12.16.1",
   "scripts": {
-    "dev": "concurrently -n web,api -c blue,green \"pnpm --filter @wealthspace/web dev\" \"pnpm --filter @wealthspace/api dev\"",
+    "dev": "node -e \"console.log('\\n  Web  → http://localhost:3000\\n  API  → http://localhost:3001  (OpenAPI: /api/v1/docs)\\n  (Logs mezclados: busca [web] o [api] en la terminal)\\n')\" && concurrently -n web,api -c blue,green \"pnpm --filter @wealthspace/web dev\" \"pnpm --filter @wealthspace/api dev\"",
     "build": "pnpm -r run build",
     "test": "pnpm -r run test",
     "prelint": "pnpm --filter @wealthspace/api exec prisma generate",

@@ -13,6 +13,7 @@ import { membershipRoleLabel } from '@/lib/spaces/labels';
 import { CategorySelectField } from '@/components/finance/category-select-field';
 import { Button } from '@/components/ui/button';
 import { Field, TextInput } from '@/components/ui/field';
+import { SelectField } from '@/components/ui/select-field';
 import styles from './finance-forms.module.css';
 import ui from '@/components/ui/ui.module.css';
 
@@ -133,48 +134,32 @@ export function RecordIndividualExpenseForm({
           {formError}
         </p>
       ) : null}
-      <Field
+      <SelectField
         id="individual-attributed"
         label="Atribuido a"
         hint="El gasto cuenta solo para esta persona."
         error={fieldErrors.attributed}
-      >
-        <select
-          id="individual-attributed"
-          className={styles.selectNative}
-          value={attributedToUserId}
-          onChange={(event) => setAttributedToUserId(event.target.value)}
-          disabled={pending || attributionOptions.length <= 1}
-          aria-invalid={Boolean(fieldErrors.attributed) || undefined}
-          aria-describedby={
-            fieldErrors.attributed ? 'individual-attributed-error' : 'individual-attributed-hint'
-          }
-        >
-          {attributionOptions.map((member) => (
-            <option key={member.userId} value={member.userId}>
-              {member.displayName} ({membershipRoleLabel(member.role)})
-            </option>
-          ))}
-        </select>
-      </Field>
-      <Field id="individual-account" label="Cuenta (opcional)" error={fieldErrors.account}>
-        <select
-          id="individual-account"
-          className={styles.selectNative}
-          value={accountId}
-          onChange={(event) => setAccountId(event.target.value)}
-          disabled={pending}
-          aria-invalid={Boolean(fieldErrors.account) || undefined}
-          aria-describedby={fieldErrors.account ? 'individual-account-error' : undefined}
-        >
-          <option value="">Sin cuenta — no mueve saldo</option>
-          {activeAccounts.map((account) => (
-            <option key={account.id} value={account.id}>
-              {account.name} ({account.currency})
-            </option>
-          ))}
-        </select>
-      </Field>
+        value={attributedToUserId}
+        onChange={setAttributedToUserId}
+        disabled={pending || attributionOptions.length <= 1}
+        options={attributionOptions.map((member) => ({
+          value: member.userId,
+          label: `${member.displayName} (${membershipRoleLabel(member.role)})`,
+        }))}
+      />
+      <SelectField
+        id="individual-account"
+        label="Cuenta (opcional)"
+        error={fieldErrors.account}
+        value={accountId}
+        onChange={setAccountId}
+        disabled={pending}
+        emptyOption={{ label: 'Sin cuenta — no mueve saldo' }}
+        options={activeAccounts.map((account) => ({
+          value: account.id,
+          label: `${account.name} (${account.currency})`,
+        }))}
+      />
       {showCurrencyField ? (
         <Field id="individual-currency" label="Moneda" error={fieldErrors.currency}>
           <TextInput

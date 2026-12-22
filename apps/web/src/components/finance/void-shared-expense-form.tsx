@@ -14,12 +14,16 @@ type VoidSharedExpenseFormProps = {
   spaceId: string;
   expenseId: string;
   expectedVersion: number;
+  hideTitle?: boolean;
+  onSuccess?: () => void;
 };
 
 export function VoidSharedExpenseForm({
   spaceId,
   expenseId,
   expectedVersion,
+  hideTitle = false,
+  onSuccess,
 }: VoidSharedExpenseFormProps) {
   const router = useRouter();
   const [reason, setReason] = useState('');
@@ -42,6 +46,7 @@ export function VoidSharedExpenseForm({
         reason: reason.trim() || undefined,
       });
       router.refresh();
+      onSuccess?.();
     } catch (error) {
       const message = sharedExpenseActionErrorMessage(error);
       if (
@@ -58,9 +63,11 @@ export function VoidSharedExpenseForm({
 
   return (
     <section className={styles.metaBox} aria-labelledby="void-shared-expense-title">
-      <h2 id="void-shared-expense-title" className={styles.sectionTitle}>
-        Anular gasto
-      </h2>
+      {hideTitle ? null : (
+        <h2 id="void-shared-expense-title" className={styles.sectionTitle}>
+          Anular gasto
+        </h2>
+      )}
       <p className={styles.meta}>
         La anulación es definitiva: no borra el registro, pero revierte sus efectos.
       </p>

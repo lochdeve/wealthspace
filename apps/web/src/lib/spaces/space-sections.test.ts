@@ -6,9 +6,7 @@ describe('spaceSections', () => {
       { label: 'Resumen', href: '/spaces/s1', exact: true },
       { label: 'Cuentas', href: '/spaces/s1/accounts' },
       { label: 'Movimientos', href: '/spaces/s1/transactions' },
-      { label: 'Categorías', href: '/spaces/s1/categories' },
-      { label: 'Presupuestos', href: '/spaces/s1/budgets' },
-      { label: 'Consumo', href: '/spaces/s1/reports/consumption' },
+      { label: 'Consumo y presupuestos', href: '/spaces/s1/reports/consumption' },
     ]);
   });
 
@@ -18,9 +16,7 @@ describe('spaceSections', () => {
       'Resumen',
       'Cuentas',
       'Movimientos',
-      'Categorías',
-      'Presupuestos',
-      'Consumo',
+      'Consumo y presupuestos',
       'Gastos',
       'Saldos',
       'Liquidaciones',

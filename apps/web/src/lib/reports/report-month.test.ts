@@ -1,4 +1,10 @@
-import { currentYearMonthInTimezone, monthLabel, parseReportMonthQuery } from './report-month';
+import {
+  currentYearMonthInTimezone,
+  monthInputValue,
+  monthLabel,
+  parseReportMonthQuery,
+  shiftReportMonth,
+} from './report-month';
 
 describe('report-month', () => {
   it('parses valid year and month query', () => {
@@ -24,5 +30,14 @@ describe('report-month', () => {
 
   it('formats month label in Spanish locale', () => {
     expect(monthLabel(2026, 1)).toMatch(/2026/);
+  });
+
+  it('formats month input value', () => {
+    expect(monthInputValue(2026, 3)).toBe('2026-03');
+  });
+
+  it('shifts months across year boundaries', () => {
+    expect(shiftReportMonth(2026, 1, -1)).toEqual({ year: 2025, month: 12 });
+    expect(shiftReportMonth(2026, 12, 1)).toEqual({ year: 2027, month: 1 });
   });
 });

@@ -3,9 +3,10 @@ import { ConsumptionReportSummary } from '@/components/reports/consumption-repor
 import { listCategoriesWithCookie } from '@/lib/api/categories';
 import { getConsumptionReportWithCookie } from '@/lib/api/reports';
 import { listSpacesWithCookie } from '@/lib/api/spaces';
-import { consumptionReportHref, spaceBudgetsHref } from '@/lib/finance/routes';
+import { consumptionReportHref } from '@/lib/finance/routes';
+import { formatMoneyAmount } from '@/lib/finance/format-money';
 import { spaceTypeLabel } from '@/lib/spaces/labels';
-import { currentYearMonthInTimezone } from '@/lib/reports/report-month';
+import { currentYearMonthInTimezone, monthLabel } from '@/lib/reports/report-month';
 import { getSessionCookieHeader, requireUser } from '@/lib/auth/session.server';
 import { PageHeader } from '@/components/ui/page-header';
 import { Card, CardHeader } from '@/components/ui/card';
@@ -29,6 +30,14 @@ export default async function DashboardPage() {
     listCategoriesWithCookie(user.personalSpaceId, cookieHeader, 'EXPENSE'),
   ]);
 
+  const spaceReports = await Promise.all(
+    spaces.map((space) =>
+      space.id === user.personalSpaceId
+        ? Promise.resolve(personalReport)
+        : getConsumptionReportWithCookie(space.id, year, month, cookieHeader),
+    ),
+  );
+
   return (
     <section aria-labelledby="dashboard-title">
       <PageHeader
@@ -51,10 +60,7 @@ export default async function DashboardPage() {
               className={styles.inlineLink}
               href={consumptionReportHref(user.personalSpaceId, { year, month })}
             >
-              Ver informe completo
-            </Link>
-            <Link className={styles.inlineLink} href={spaceBudgetsHref(user.personalSpaceId)}>
-              Presupuestos personales
+              Consumo y presupuestos
             </Link>
           </p>
         </Card>
@@ -71,25 +77,45 @@ export default async function DashboardPage() {
             />
           ) : (
             <ul className={styles.spaceGrid}>
-              {spaces.map((space) => (
-                <li key={space.id} className={styles.spaceCard}>
-                  <Link href={`/spaces/${space.id}`}>{space.name}</Link>
-                  <Badge tone={space.type === 'SHARED' ? 'brand' : 'neutral'}>
-                    {spaceTypeLabel(space.type)}
-                  </Badge>
-                  <p className={dash.cardLinks}>
-                    <Link
-                      className={styles.inlineLink}
-                      href={consumptionReportHref(space.id, { year, month })}
-                    >
-                      Informe de consumo
-                    </Link>
-                    <Link className={styles.inlineLink} href={spaceBudgetsHref(space.id)}>
-                      Presupuestos
-                    </Link>
-                  </p>
-                </li>
-              ))}
+              {spaces.map((space, index) => {
+                const report = spaceReports[index];
+                if (!report) {
+                  return null;
+                }
+                return (
+                  <li key={space.id} className={dash.spaceCard}>
+                    <div className={dash.spaceHead}>
+                      <Link className={dash.spaceName} href={`/spaces/${space.id}`}>
+                        {space.name}
+                      </Link>
+                      <Badge tone={space.type === 'SHARED' ? 'brand' : 'neutral'}>
+                        {spaceTypeLabel(space.type)}
+                      </Badge>
+                    </div>
+                    <p className={dash.spaceHint}>Consumo de {monthLabel(year, month)}</p>
+                    {report.totalsByCurrency.length === 0 ? (
+                      <p className={dash.spaceEmpty}>Sin consumo registrado en este mes.</p>
+                    ) : (
+                      <dl className={dash.spaceTotals}>
+                        {report.totalsByCurrency.map((row) => (
+                          <div key={row.currency} className={dash.row}>
+                            <dt>{row.currency}</dt>
+                            <dd>{formatMoneyAmount(row.amount, row.currency)}</dd>
+                          </div>
+                        ))}
+                      </dl>
+                    )}
+                    <p className={dash.cardLinks}>
+                      <Link
+                        className={styles.inlineLink}
+                        href={consumptionReportHref(space.id, { year, month })}
+                      >
+                        Consumo y presupuestos
+                      </Link>
+                    </p>
+                  </li>
+                );
+              })}
             </ul>
           )}
         </section>

@@ -6,6 +6,7 @@ import {
   updateSharedExpense,
 } from '@/lib/api/shared-expenses';
 import type { SharedExpenseDetail } from '@/lib/api/shared-expense-types';
+import { pickSelectFieldOption } from '@/test/pick-select-field-option';
 import { CreateSharedExpenseForm } from './create-shared-expense-form';
 
 const push = vi.fn();
@@ -13,6 +14,8 @@ const refresh = vi.fn();
 
 vi.mock('next/navigation', () => ({
   useRouter: () => ({ push, refresh }),
+  usePathname: () => '/spaces/space-1/expenses/new',
+  useSearchParams: () => new URLSearchParams(),
 }));
 
 vi.mock('@/lib/api/shared-expenses', () => ({
@@ -92,8 +95,8 @@ describe('CreateSharedExpenseForm', () => {
   it('limits payer selection for MEMBER role', () => {
     renderForm({ currentUserId: 'carlos', actorRole: 'MEMBER' });
     const payer = screen.getByLabelText('Pagador');
-    expect(payer).toHaveValue('carlos');
     expect(payer).toBeDisabled();
+    expect(payer).toHaveTextContent('Carlos');
   });
 
   it('requires a participant other than the payer when payment is MEMBER', () => {
@@ -128,9 +131,7 @@ describe('CreateSharedExpenseForm', () => {
       ReturnType<typeof createSharedExpense>
     >);
     renderForm();
-    fireEvent.change(screen.getByLabelText('Método de reparto'), {
-      target: { value: 'PERCENTAGE' },
-    });
+    pickSelectFieldOption('Método de reparto', 'Por porcentajes');
     fireEvent.change(screen.getByLabelText('Importe total'), { target: { value: '100' } });
     fireEvent.click(screen.getByRole('button', { name: 'Registrar gasto compartido' }));
 
@@ -183,9 +184,7 @@ describe('CreateSharedExpenseForm', () => {
     renderForm({ personalAccounts: [account('personal-1')] });
 
     fireEvent.change(screen.getByLabelText('Importe total'), { target: { value: '120' } });
-    fireEvent.change(screen.getByLabelText('Pagado desde mi cuenta (opcional)'), {
-      target: { value: 'personal-1' },
-    });
+    pickSelectFieldOption('Pagado desde mi cuenta (opcional)', 'Común (EUR)');
     fireEvent.click(screen.getByRole('button', { name: 'Registrar gasto compartido' }));
 
     await waitFor(() => expect(createMock).toHaveBeenCalled());
@@ -198,7 +197,7 @@ describe('CreateSharedExpenseForm', () => {
 
   it('hides personal account selector when payer is not the current user', () => {
     renderForm({ currentUserId: 'ana', actorRole: 'OWNER' });
-    fireEvent.change(screen.getByLabelText('Pagador'), { target: { value: 'carlos' } });
+    pickSelectFieldOption('Pagador', /Carlos/);
     expect(screen.queryByLabelText('Pagado desde mi cuenta (opcional)')).not.toBeInTheDocument();
   });
 
@@ -208,9 +207,7 @@ describe('CreateSharedExpenseForm', () => {
     >);
     renderForm();
 
-    fireEvent.change(screen.getByLabelText('Quién pagó'), {
-      target: { value: 'SPACE_ACCOUNT' },
-    });
+    pickSelectFieldOption('Quién pagó', 'Cuenta del espacio');
     fireEvent.change(screen.getByLabelText('Importe total'), { target: { value: '30' } });
     fireEvent.click(screen.getByRole('button', { name: 'Registrar gasto compartido' }));
 

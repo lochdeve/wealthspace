@@ -1,4 +1,4 @@
-import { EditProfileForm } from '@/components/settings/edit-profile-form';
+import { EditProfileAction } from '@/components/settings/edit-profile-action';
 import { getSessionCookieHeader, requireUser } from '@/lib/auth/session.server';
 import { BackLink } from '@/components/ui/back-link';
 import styles from '@/app/(app)/app-pages.module.css';
@@ -11,7 +11,7 @@ export default async function SettingsPage() {
   }
 
   return (
-    <section aria-labelledby="settings-title">
+    <section className={styles.narrowContentPage} aria-labelledby="settings-title">
       <BackLink href="/dashboard">Panel</BackLink>
       <header className={styles.pageHeader}>
         <div>
@@ -23,7 +23,21 @@ export default async function SettingsPage() {
           </p>
         </div>
       </header>
-      <EditProfileForm initial={user} />
+      <dl className={styles.stack}>
+        <div>
+          <dt className={styles.lead}>Correo</dt>
+          <dd>{user.email}</dd>
+        </div>
+        <div>
+          <dt className={styles.lead}>Nombre visible</dt>
+          <dd>{user.displayName}</dd>
+        </div>
+        <div>
+          <dt className={styles.lead}>Zona horaria</dt>
+          <dd>{user.timezone}</dd>
+        </div>
+      </dl>
+      <EditProfileAction initial={user} />
     </section>
   );
 }

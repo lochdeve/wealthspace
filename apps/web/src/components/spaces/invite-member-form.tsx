@@ -6,14 +6,17 @@ import { createSpaceInvitation } from '@/lib/api/invitations';
 import { invitationActionErrorMessage } from '@/lib/spaces/invitation-messages';
 import { Button } from '@/components/ui/button';
 import { Field, TextInput } from '@/components/ui/field';
+import { SelectField } from '@/components/ui/select-field';
 import styles from './spaces-forms.module.css';
 import ui from '@/components/ui/ui.module.css';
 
 type InviteMemberFormProps = {
   spaceId: string;
+  hideTitle?: boolean;
+  onSuccess?: () => void;
 };
 
-export function InviteMemberForm({ spaceId }: InviteMemberFormProps) {
+export function InviteMemberForm({ spaceId, hideTitle = false, onSuccess }: InviteMemberFormProps) {
   const router = useRouter();
   const [email, setEmail] = useState('');
   const [role, setRole] = useState<'MEMBER' | 'ADMIN'>('MEMBER');
@@ -44,6 +47,7 @@ export function InviteMemberForm({ spaceId }: InviteMemberFormProps) {
       });
       setEmail('');
       router.refresh();
+      onSuccess?.();
     } catch (error) {
       setFormError(invitationActionErrorMessage(error, 'No se pudo enviar la invitación.'));
     } finally {
@@ -53,7 +57,7 @@ export function InviteMemberForm({ spaceId }: InviteMemberFormProps) {
 
   return (
     <form className={styles.form} onSubmit={handleSubmit} noValidate>
-      <h2 className={styles.sectionTitle}>Invitar por correo</h2>
+      {hideTitle ? null : <h2 className={styles.sectionTitle}>Invitar por correo</h2>}
       {formError ? (
         <p className={ui.alert} role="alert">
           {formError}
@@ -70,18 +74,17 @@ export function InviteMemberForm({ spaceId }: InviteMemberFormProps) {
           required
         />
       </Field>
-      <Field id="invite-role" label="Rol">
-        <select
-          id="invite-role"
-          className={styles.selectNative}
-          value={role}
-          onChange={(event) => setRole(event.target.value as 'MEMBER' | 'ADMIN')}
-          disabled={pending}
-        >
-          <option value="MEMBER">Miembro</option>
-          <option value="ADMIN">Administrador</option>
-        </select>
-      </Field>
+      <SelectField
+        id="invite-role"
+        label="Rol"
+        value={role}
+        onChange={(next) => setRole(next as 'MEMBER' | 'ADMIN')}
+        disabled={pending}
+        options={[
+          { value: 'MEMBER', label: 'Miembro' },
+          { value: 'ADMIN', label: 'Administrador' },
+        ]}
+      />
       <Button type="submit" disabled={pending}>
         {pending ? 'Enviando…' : 'Enviar invitación'}
       </Button>

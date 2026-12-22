@@ -7,6 +7,8 @@ const refresh = vi.fn();
 
 vi.mock('next/navigation', () => ({
   useRouter: () => ({ push, refresh }),
+  usePathname: () => '/spaces/space-1/settlements/new',
+  useSearchParams: () => new URLSearchParams(),
 }));
 
 vi.mock('@/lib/api/settlements', () => ({

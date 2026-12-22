@@ -4,7 +4,7 @@ import type { Account } from '@/lib/api/finance-types';
 import type { Settlement } from '@/lib/api/settlement-types';
 import type { SpaceMember } from '@/lib/api/space-types';
 import { settlementsNeedingCreditorPersonalLink } from '@/lib/finance/personal-cash-link';
-import { LinkSettlementPersonalCashFlowForm } from '@/components/finance/link-settlement-personal-cash-flow-form';
+import { LinkSettlementPersonalCashFlowAction } from '@/components/finance/link-settlement-personal-cash-flow-action';
 import styles from './finance-forms.module.css';
 
 type SettlementCreditorLinkBannersProps = {
@@ -43,7 +43,7 @@ export function SettlementCreditorLinkBanners({
       <ul className={styles.list}>
         {pending.map((row) => (
           <li key={row.id} className={styles.listItem}>
-            <LinkSettlementPersonalCashFlowForm
+            <LinkSettlementPersonalCashFlowAction
               spaceId={spaceId}
               settlement={row}
               personalAccounts={personalAccounts}

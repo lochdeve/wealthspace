@@ -4,9 +4,11 @@ import { useRouter } from 'next/navigation';
 import { type FormEvent, useState } from 'react';
 import { createCategory } from '@/lib/api/categories';
 import type { Category, CategoryType } from '@/lib/api/finance-types';
+import { notifySpaceCategoriesChanged } from '@/lib/finance/category-sync';
 import { financeActionErrorMessage } from '@/lib/finance/finance-messages';
 import { Button } from '@/components/ui/button';
 import { Field, TextInput } from '@/components/ui/field';
+import { SelectField } from '@/components/ui/select-field';
 import styles from './finance-forms.module.css';
 import ui from '@/components/ui/ui.module.css';
 
@@ -14,12 +16,14 @@ type CreateCategoryFormProps = {
   spaceId: string;
   defaultType?: CategoryType;
   existingCategories?: Category[];
+  onSuccess?: () => void;
 };
 
 export function CreateCategoryForm({
   spaceId,
   defaultType = 'EXPENSE',
   existingCategories = [],
+  onSuccess,
 }: CreateCategoryFormProps) {
   const router = useRouter();
   const [name, setName] = useState('');
@@ -49,6 +53,8 @@ export function CreateCategoryForm({
         parentId: parentId || undefined,
       });
       setName('');
+      onSuccess?.();
+      notifySpaceCategoriesChanged(spaceId);
       router.refresh();
     } catch (error) {
       setFormError(financeActionErrorMessage(error));
@@ -75,40 +81,32 @@ export function CreateCategoryForm({
           required
         />
       </Field>
-      <Field id="category-type" label="Tipo">
-        <select
-          id="category-type"
-          className={styles.selectNative}
-          value={type}
-          onChange={(event) => {
-            setType(event.target.value as CategoryType);
-            setParentId('');
-          }}
-          disabled={pending}
-        >
-          <option value="INCOME">Ingreso</option>
-          <option value="EXPENSE">Gasto</option>
-        </select>
-      </Field>
+      <SelectField
+        id="category-type"
+        label="Tipo"
+        value={type}
+        onChange={(next) => {
+          setType(next as CategoryType);
+          setParentId('');
+        }}
+        disabled={pending}
+        options={[
+          { value: 'INCOME', label: 'Ingreso' },
+          { value: 'EXPENSE', label: 'Gasto' },
+        ]}
+      />
       {existingCategories.filter((row) => row.type === type).length > 0 ? (
-        <Field id="category-parent" label="Categoría padre (opcional)">
-          <select
-            id="category-parent"
-            className={styles.selectNative}
-            value={parentId}
-            onChange={(event) => setParentId(event.target.value)}
-            disabled={pending}
-          >
-            <option value="">Ninguna</option>
-            {existingCategories
-              .filter((row) => row.type === type)
-              .map((row) => (
-                <option key={row.id} value={row.id}>
-                  {row.name}
-                </option>
-              ))}
-          </select>
-        </Field>
+        <SelectField
+          id="category-parent"
+          label="Categoría padre (opcional)"
+          value={parentId}
+          onChange={setParentId}
+          disabled={pending}
+          emptyOption={{ label: 'Ninguna' }}
+          options={existingCategories
+            .filter((row) => row.type === type)
+            .map((row) => ({ value: row.id, label: row.name }))}
+        />
       ) : null}
       <Button type="submit" disabled={pending}>
         {pending ? 'Creando…' : 'Crear categoría'}

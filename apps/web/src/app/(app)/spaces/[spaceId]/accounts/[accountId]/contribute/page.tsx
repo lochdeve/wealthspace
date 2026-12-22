@@ -6,6 +6,7 @@ import { getSpaceWithCookie } from '@/lib/api/spaces';
 import { CreateContributionForm } from '@/components/finance/create-contribution-form';
 import { SyncActiveSpace } from '@/components/spaces/sync-active-space';
 import { BackLink } from '@/components/ui/back-link';
+import { FormModalPage } from '@/components/ui/form-modal-page';
 import styles from '@/app/(app)/app-pages.module.css';
 
 type PageProps = {
@@ -59,12 +60,19 @@ export default async function ContributeToAccountPage({ params }: PageProps) {
           </p>
         </div>
       </header>
-      <CreateContributionForm
-        spaceId={spaceId}
-        sharedAccount={account}
-        currentUserId={user.id}
-        personalAccounts={personalAccounts}
-      />
+      <FormModalPage
+        title="Aportar a cuenta común"
+        description={`${account.name} · ${space.name}`}
+        closeHref={`/spaces/${spaceId}/accounts/${accountId}`}
+        size="lg"
+      >
+        <CreateContributionForm
+          spaceId={spaceId}
+          sharedAccount={account}
+          currentUserId={user.id}
+          personalAccounts={personalAccounts}
+        />
+      </FormModalPage>
     </article>
   );
 }

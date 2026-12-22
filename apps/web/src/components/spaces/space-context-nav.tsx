@@ -31,11 +31,23 @@ export function SpaceContextNav({ spaces, activeSpaceId }: SpaceContextNavProps)
 
   return (
     <nav className={styles.contextNav} aria-label="Secciones del espacio">
-      {sections.map((section) => (
-        <NavLink key={section.href} href={section.href} exact={section.exact}>
-          {section.label}
-        </NavLink>
-      ))}
+      {sections.map((section) => {
+        const pathnameBase = pathname.split('?')[0] ?? pathname;
+        const href = section.tool
+          ? `${pathnameBase}?tool=${section.tool}`
+          : section.href;
+        return (
+          <NavLink
+            key={`${section.label}-${section.tool ?? section.href}`}
+            href={href}
+            exact={section.exact}
+            tool={section.tool}
+            spaceId={currentId}
+          >
+            {section.label}
+          </NavLink>
+        );
+      })}
     </nav>
   );
 }

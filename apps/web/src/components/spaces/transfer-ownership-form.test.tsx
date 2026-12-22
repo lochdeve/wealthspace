@@ -2,12 +2,15 @@ import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import type { SpaceMember } from '@/lib/api/space-types';
 import { ApiError } from '@/lib/api/errors';
 import { transferOwnership } from '@/lib/api/memberships';
+import { pickSelectFieldOption } from '@/test/pick-select-field-option';
 import { TransferOwnershipForm } from './transfer-ownership-form';
 
 const refresh = vi.fn();
 
 vi.mock('next/navigation', () => ({
   useRouter: () => ({ refresh }),
+  usePathname: () => '/spaces/space-1/settings',
+  useSearchParams: () => new URLSearchParams(),
 }));
 
 vi.mock('@/lib/api/memberships', () => ({
@@ -56,9 +59,7 @@ describe('TransferOwnershipForm', () => {
         members={members}
       />,
     );
-    fireEvent.change(screen.getByLabelText(/Nueva propietaria/i), {
-      target: { value: 'carlos' },
-    });
+    pickSelectFieldOption(/Nueva propietaria/i, 'Carlos · Miembro');
     fireEvent.click(screen.getByRole('button', { name: 'Transferir ownership' }));
     await waitFor(() => expect(transferMock).toHaveBeenCalledWith('space-1', 'carlos'));
     expect(refresh).toHaveBeenCalled();
@@ -77,9 +78,7 @@ describe('TransferOwnershipForm', () => {
         members={members}
       />,
     );
-    fireEvent.change(screen.getByLabelText(/Nueva propietaria/i), {
-      target: { value: 'carlos' },
-    });
+    pickSelectFieldOption(/Nueva propietaria/i, 'Carlos · Miembro');
     fireEvent.click(screen.getByRole('button', { name: 'Transferir ownership' }));
     await waitFor(() =>
       expect(screen.getByRole('alert')).toHaveTextContent(/administrador o miembro/i),

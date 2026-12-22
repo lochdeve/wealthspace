@@ -14,9 +14,17 @@ type OpeningBalanceFormProps = {
   spaceId: string;
   accountId: string;
   currency: string;
+  hideTitle?: boolean;
+  onSuccess?: () => void;
 };
 
-export function OpeningBalanceForm({ spaceId, accountId, currency }: OpeningBalanceFormProps) {
+export function OpeningBalanceForm({
+  spaceId,
+  accountId,
+  currency,
+  hideTitle = false,
+  onSuccess,
+}: OpeningBalanceFormProps) {
   const router = useRouter();
   const [amount, setAmount] = useState('');
   const [description, setDescription] = useState('');
@@ -43,7 +51,8 @@ export function OpeningBalanceForm({ spaceId, accountId, currency }: OpeningBala
         amount: normalized,
         description: description.trim() || undefined,
       });
-      router.refresh();
+      onSuccess?.();
+      await router.refresh();
     } catch (error) {
       setFormError(financeActionErrorMessage(error));
     } finally {
@@ -53,7 +62,7 @@ export function OpeningBalanceForm({ spaceId, accountId, currency }: OpeningBala
 
   return (
     <form className={styles.form} onSubmit={handleSubmit} noValidate>
-      <h3 className={styles.sectionTitle}>Saldo inicial</h3>
+      {hideTitle ? null : <h3 className={styles.sectionTitle}>Saldo inicial</h3>}
       <p className={styles.meta}>Una sola vez por cuenta. Moneda: {currency}.</p>
       {formError ? (
         <p className={ui.alert} role="alert">

@@ -39,6 +39,7 @@ import { membershipRoleLabel } from '@/lib/spaces/labels';
 import { CategorySelectField } from '@/components/finance/category-select-field';
 import { Button } from '@/components/ui/button';
 import { Field, TextInput } from '@/components/ui/field';
+import { SelectField } from '@/components/ui/select-field';
 import styles from './finance-forms.module.css';
 import ui from '@/components/ui/ui.module.css';
 
@@ -64,6 +65,7 @@ type CreateSharedExpenseFormProps = {
   categories: Category[];
   displayCurrency: string | null;
   edit?: SharedExpenseEditProps;
+  onSuccess?: () => void;
 };
 
 type FieldName =
@@ -108,6 +110,7 @@ export function CreateSharedExpenseForm({
   categories,
   displayCurrency,
   edit,
+  onSuccess,
 }: CreateSharedExpenseFormProps) {
   const router = useRouter();
   const isEdit = Boolean(edit);
@@ -450,6 +453,7 @@ export function CreateSharedExpenseForm({
           reason: editReason.trim() || undefined,
         });
         router.refresh();
+        onSuccess?.();
         return;
       }
       const created = await createSharedExpense(spaceId, buildPayload(normalized));
@@ -540,99 +544,84 @@ export function CreateSharedExpenseForm({
         onChange={setCategoryId}
         disabled={pending}
       />
-      <Field id="shared-payment-source" label="Quién pagó">
-        <select
-          id="shared-payment-source"
-          className={styles.selectNative}
-          value={paymentSource}
-          onChange={(event) => {
-            const next = event.target.value as PaymentSource;
-            setPaymentSource(next);
-            if (next !== 'MEMBER') {
+      <SelectField
+        id="shared-payment-source"
+        label="Quién pagó"
+        value={paymentSource}
+        onChange={(next) => {
+          const value = next as PaymentSource;
+          setPaymentSource(value);
+          if (value !== 'MEMBER') {
+            setPersonalAccountId('');
+          }
+        }}
+        disabled={pending || isEdit}
+        options={[
+          { value: 'MEMBER', label: 'Un miembro del espacio' },
+          { value: 'SPACE_ACCOUNT', label: 'Cuenta del espacio' },
+        ]}
+      />
+      {paymentSource === 'MEMBER' ? (
+        <SelectField
+          id="shared-payer"
+          label="Pagador"
+          error={fieldErrors.payer}
+          value={paidByUserId}
+          onChange={(next) => {
+            clearParticipantFieldError();
+            setPaidByUserId(next);
+            if (next !== currentUserId) {
               setPersonalAccountId('');
             }
           }}
-          disabled={pending || isEdit}
-        >
-          <option value="MEMBER">Un miembro del espacio</option>
-          <option value="SPACE_ACCOUNT">Cuenta del espacio</option>
-        </select>
-      </Field>
-      {paymentSource === 'MEMBER' ? (
-        <Field id="shared-payer" label="Pagador" error={fieldErrors.payer}>
-          <select
-            id="shared-payer"
-            className={styles.selectNative}
-            value={paidByUserId}
-            onChange={(event) => {
-              clearParticipantFieldError();
-              setPaidByUserId(event.target.value);
-              if (event.target.value !== currentUserId) {
-                setPersonalAccountId('');
-              }
-            }}
-            disabled={pending || payerOptions.length <= 1}
-            aria-invalid={Boolean(fieldErrors.payer) || undefined}
-          >
-            {payerOptions.map((member) => (
-              <option key={member.userId} value={member.userId}>
-                {member.displayName} ({membershipRoleLabel(member.role)})
-              </option>
-            ))}
-          </select>
-        </Field>
+          disabled={pending || payerOptions.length <= 1}
+          options={payerOptions.map((member) => ({
+            value: member.userId,
+            label: `${member.displayName} (${membershipRoleLabel(member.role)})`,
+          }))}
+        />
       ) : null}
       {showPersonalAccountField ? (
-        <Field
-          id="shared-personal-account"
-          label="Pagado desde mi cuenta (opcional)"
-          hint={`Salida del importe total en tu espacio personal (${expenseCurrency}).`}
-          error={fieldErrors.personalAccount}
-        >
-          <select
+        <>
+          <SelectField
             id="shared-personal-account"
-            className={styles.selectNative}
+            label="Pagado desde mi cuenta (opcional)"
+            hint={`Salida del importe total en tu espacio personal (${expenseCurrency}).`}
+            error={fieldErrors.personalAccount}
             value={effectivePersonalAccountId}
-            onChange={(event) => setPersonalAccountId(event.target.value)}
+            onChange={setPersonalAccountId}
             disabled={pending}
-            aria-invalid={Boolean(fieldErrors.personalAccount) || undefined}
-          >
-            <option value="">No vincular ahora (puedes hacerlo después)</option>
-            {personalAccountOptions.map((row) => (
-              <option key={row.id} value={row.id}>
-                {row.name} ({row.currency})
-              </option>
-            ))}
-          </select>
+            emptyOption={{ label: 'No vincular ahora (puedes hacerlo después)' }}
+            options={personalAccountOptions.map((row) => ({
+              value: row.id,
+              label: `${row.name} (${row.currency})`,
+            }))}
+          />
           {personalAccountOptions.length === 0 ? (
             <p className={styles.meta} role="status">
               No tienes cuentas personales activas en {expenseCurrency}. Puedes vincular el pago más
               tarde en el detalle del gasto.
             </p>
           ) : null}
-        </Field>
+        </>
       ) : null}
       {paymentSource === 'SPACE_ACCOUNT' ? (
-        <Field id="shared-account" label="Cuenta del espacio" error={fieldErrors.account}>
-          <select
-            id="shared-account"
-            className={styles.selectNative}
-            value={accountId}
-            onChange={(event) => setAccountId(event.target.value)}
-            disabled={pending || activeAccounts.length === 0 || isEdit}
-            aria-invalid={Boolean(fieldErrors.account) || undefined}
-          >
-            {activeAccounts.length === 0 ? (
-              <option value="">No hay cuentas activas</option>
-            ) : (
-              activeAccounts.map((account) => (
-                <option key={account.id} value={account.id}>
-                  {account.name} ({account.currency})
-                </option>
-              ))
-            )}
-          </select>
-        </Field>
+        <SelectField
+          id="shared-account"
+          label="Cuenta del espacio"
+          error={fieldErrors.account}
+          value={accountId}
+          onChange={setAccountId}
+          disabled={pending || activeAccounts.length === 0 || isEdit}
+          options={
+            activeAccounts.length === 0
+              ? [{ value: '', label: 'No hay cuentas activas' }]
+              : activeAccounts.map((account) => ({
+                  value: account.id,
+                  label: `${account.name} (${account.currency})`,
+                }))
+          }
+        />
       ) : null}
       {showCurrencyField ? (
         <Field id="shared-currency" label="Moneda" error={fieldErrors.currency}>
@@ -646,19 +635,18 @@ export function CreateSharedExpenseForm({
           />
         </Field>
       ) : null}
-      <Field id="shared-split-mode" label="Método de reparto">
-        <select
-          id="shared-split-mode"
-          className={styles.selectNative}
-          value={splitMode}
-          onChange={(event) => handleSplitModeChange(event.target.value as SplitMode)}
-          disabled={pending}
-        >
-          <option value="EQUAL">A partes iguales</option>
-          <option value="PERCENTAGE">Por porcentajes</option>
-          <option value="FIXED_AMOUNT">Por importes</option>
-        </select>
-      </Field>
+      <SelectField
+        id="shared-split-mode"
+        label="Método de reparto"
+        value={splitMode}
+        onChange={(next) => handleSplitModeChange(next as SplitMode)}
+        disabled={pending}
+        options={[
+          { value: 'EQUAL', label: 'A partes iguales' },
+          { value: 'PERCENTAGE', label: 'Por porcentajes' },
+          { value: 'FIXED_AMOUNT', label: 'Por importes' },
+        ]}
+      />
       <fieldset className={styles.fieldset} aria-describedby="shared-participants-hint">
         <legend className={styles.legend}>Participantes</legend>
         <p id="shared-participants-hint" className={styles.meta}>

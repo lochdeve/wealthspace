@@ -16,7 +16,7 @@ import {
 import type { Account } from '@/lib/api/finance-types';
 import { settlementNeedsPersonalCashLink } from '@/lib/finance/personal-cash-link';
 import { canVoidSettlement } from '@/lib/finance/settlement-permissions';
-import { LinkSettlementPersonalCashFlowForm } from '@/components/finance/link-settlement-personal-cash-flow-form';
+import { LinkSettlementPersonalCashFlowAction } from '@/components/finance/link-settlement-personal-cash-flow-action';
 import { SettlementCreditorLinkBanners } from '@/components/finance/settlement-creditor-link-banners';
 import { Button } from '@/components/ui/button';
 import styles from './finance-forms.module.css';
@@ -152,7 +152,7 @@ export function SettlementsListPanel({
                   </p>
                 ) : null}
                 {showPersonalLink ? (
-                  <LinkSettlementPersonalCashFlowForm
+                  <LinkSettlementPersonalCashFlowAction
                     spaceId={spaceId}
                     settlement={row}
                     personalAccounts={personalAccounts}

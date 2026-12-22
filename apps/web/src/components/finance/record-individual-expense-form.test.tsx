@@ -9,6 +9,8 @@ const refresh = vi.fn();
 
 vi.mock('next/navigation', () => ({
   useRouter: () => ({ push, refresh }),
+  usePathname: () => '/spaces/space-1/expenses/individual/new',
+  useSearchParams: () => new URLSearchParams(),
 }));
 
 vi.mock('@/lib/api/transactions', () => ({
@@ -62,18 +64,18 @@ describe('RecordIndividualExpenseForm', () => {
 
   it('defaults attribution to the current user and limits a MEMBER to themselves', () => {
     renderForm({ currentUserId: 'carlos', actorRole: 'MEMBER' });
-    const select = screen.getByLabelText('Atribuido a');
-    expect(select).toHaveValue('carlos');
-    expect(select.querySelectorAll('option')).toHaveLength(1);
+    const trigger = screen.getByLabelText('Atribuido a');
+    expect(trigger).toBeDisabled();
+    expect(trigger).toHaveTextContent('Carlos');
   });
 
   it('preselects an active account and ignores archived or unknown ones', () => {
     const { unmount } = renderForm({ defaultAccountId: 'a1' });
-    expect(screen.getByLabelText('Cuenta (opcional)')).toHaveValue('a1');
+    expect(screen.getByLabelText('Cuenta (opcional)')).toHaveTextContent('Cuenta a1');
     unmount();
 
     renderForm({ defaultAccountId: 'a2' });
-    expect(screen.getByLabelText('Cuenta (opcional)')).toHaveValue('');
+    expect(screen.getByLabelText('Cuenta (opcional)')).toHaveTextContent('Sin cuenta');
   });
 
   it('sends the attributed expense and returns to the transactions history', async () => {

@@ -41,11 +41,9 @@ export default async function SpaceTransactionsPage({ params, searchParams }: Pa
       ? (typeParam as TransactionType)
       : undefined;
 
-  let accountFilterLabel: string | null = null;
   if (accountId) {
     try {
-      const account = await getAccountWithCookie(spaceId, accountId, cookieHeader);
-      accountFilterLabel = account.name;
+      await getAccountWithCookie(spaceId, accountId, cookieHeader);
     } catch (error) {
       rethrowUnlessSpaceFound(error);
     }
@@ -71,10 +69,7 @@ export default async function SpaceTransactionsPage({ params, searchParams }: Pa
           <h1 id="transactions-page-title" className={styles.title}>
             Historial
           </h1>
-          <p className={styles.lead}>
-            {space.name}
-            {accountFilterLabel ? ` · Cuenta: ${accountFilterLabel}` : ''}
-          </p>
+          <p className={styles.lead}>{space.name}</p>
         </div>
         {space.type === 'SHARED' ? (
           <div className={styles.headerActions}>
@@ -92,7 +87,6 @@ export default async function SpaceTransactionsPage({ params, searchParams }: Pa
         transactions={transactions}
         activeType={type}
         accountId={accountId}
-        accountFilterLabel={accountFilterLabel}
         accounts={accounts}
         members={members}
       />

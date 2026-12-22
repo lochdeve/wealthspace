@@ -43,3 +43,19 @@ export function monthLabel(year: number, month: number, locale = 'es-ES'): strin
   const date = new Date(Date.UTC(year, month - 1, 1));
   return new Intl.DateTimeFormat(locale, { month: 'long', year: 'numeric' }).format(date);
 }
+
+/** `YYYY-MM` for `<input type="month" />`. */
+export function monthInputValue(year: number, month: number): string {
+  return `${year}-${String(month).padStart(2, '0')}`;
+}
+
+export function shiftReportMonth(
+  year: number,
+  month: number,
+  deltaMonths: number,
+): { year: number; month: number } {
+  const index = year * 12 + (month - 1) + deltaMonths;
+  const nextYear = Math.floor(index / 12);
+  const nextMonth = (index % 12) + 1;
+  return { year: nextYear, month: nextMonth };
+}

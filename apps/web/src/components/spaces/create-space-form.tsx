@@ -10,7 +10,11 @@ import styles from './spaces-forms.module.css';
 import ui from '@/components/ui/ui.module.css';
 import { setActiveSpaceId } from '@/lib/spaces/active-space.server';
 
-export function CreateSpaceForm() {
+type CreateSpaceFormProps = {
+  hideTitle?: boolean;
+};
+
+export function CreateSpaceForm({ hideTitle = false }: CreateSpaceFormProps) {
   const router = useRouter();
   const [name, setName] = useState('');
   const [displayCurrency, setDisplayCurrency] = useState('');
@@ -58,7 +62,7 @@ export function CreateSpaceForm() {
 
   return (
     <form className={styles.form} onSubmit={handleSubmit} noValidate>
-      <h1 className={styles.title}>Nuevo espacio compartido</h1>
+      {hideTitle ? null : <h1 className={styles.title}>Nuevo espacio compartido</h1>}
       {formError ? (
         <p className={ui.alert} role="alert">
           {formError}

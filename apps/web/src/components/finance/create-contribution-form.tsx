@@ -14,6 +14,7 @@ import { activeAccountsMatchingCurrency } from '@/lib/finance/personal-cash-link
 import { spaceTransactionsHref } from '@/lib/finance/routes';
 import { Button } from '@/components/ui/button';
 import { Field, TextInput } from '@/components/ui/field';
+import { SelectField } from '@/components/ui/select-field';
 import styles from './finance-forms.module.css';
 import ui from '@/components/ui/ui.module.css';
 
@@ -144,22 +145,17 @@ export function CreateContributionForm({
               No tienes cuentas personales activas en {sharedAccount.currency}.
             </p>
           ) : (
-            <Field id="contribution-personal-account" label="Cuenta personal">
-              <select
-                id="contribution-personal-account"
-                className={styles.selectNative}
-                value={effectivePersonalAccountId}
-                onChange={(event) => setPersonalAccountId(event.target.value)}
-                disabled={pending}
-                required
-              >
-                {personalOptions.map((row) => (
-                  <option key={row.id} value={row.id}>
-                    {row.name} ({row.currency})
-                  </option>
-                ))}
-              </select>
-            </Field>
+            <SelectField
+              id="contribution-personal-account"
+              label="Cuenta personal"
+              value={effectivePersonalAccountId}
+              onChange={setPersonalAccountId}
+              disabled={pending}
+              options={personalOptions.map((row) => ({
+                value: row.id,
+                label: `${row.name} (${row.currency})`,
+              }))}
+            />
           )
         ) : null}
       </fieldset>

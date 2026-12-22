@@ -21,6 +21,7 @@ import { canRegisterSettlement } from '@/lib/finance/settlement-permissions';
 import { settlementsHref } from '@/lib/finance/routes';
 import { Button } from '@/components/ui/button';
 import { Field, TextInput } from '@/components/ui/field';
+import { SelectField } from '@/components/ui/select-field';
 import styles from './finance-forms.module.css';
 import ui from '@/components/ui/ui.module.css';
 
@@ -140,48 +141,38 @@ export function RegisterSettlementForm({
           {formError}
         </p>
       ) : null}
-      <Field id="settlement-from" label="Quién paga (deudor)">
-        <select
-          id="settlement-from"
-          className={styles.selectNative}
-          value={fromUserId}
-          onChange={(event) => {
-            setFromUserId(event.target.value);
-            setAnnotatePersonalCash(false);
-            setPersonalAccountId('');
-          }}
-          disabled={pending}
-          required
-        >
-          <option value="">Selecciona…</option>
-          {members.map((member) => (
-            <option key={member.userId} value={member.userId}>
-              {member.displayName}
-            </option>
-          ))}
-        </select>
-      </Field>
-      <Field id="settlement-to" label="Quién cobra (acreedor)">
-        <select
-          id="settlement-to"
-          className={styles.selectNative}
-          value={toUserId}
-          onChange={(event) => {
-            setToUserId(event.target.value);
-            setAnnotatePersonalCash(false);
-            setPersonalAccountId('');
-          }}
-          disabled={pending}
-          required
-        >
-          <option value="">Selecciona…</option>
-          {members.map((member) => (
-            <option key={member.userId} value={member.userId}>
-              {member.displayName}
-            </option>
-          ))}
-        </select>
-      </Field>
+      <SelectField
+        id="settlement-from"
+        label="Quién paga (deudor)"
+        value={fromUserId}
+        onChange={(next) => {
+          setFromUserId(next);
+          setAnnotatePersonalCash(false);
+          setPersonalAccountId('');
+        }}
+        disabled={pending}
+        emptyOption={{ label: 'Selecciona…' }}
+        options={members.map((member) => ({
+          value: member.userId,
+          label: member.displayName,
+        }))}
+      />
+      <SelectField
+        id="settlement-to"
+        label="Quién cobra (acreedor)"
+        value={toUserId}
+        onChange={(next) => {
+          setToUserId(next);
+          setAnnotatePersonalCash(false);
+          setPersonalAccountId('');
+        }}
+        disabled={pending}
+        emptyOption={{ label: 'Selecciona…' }}
+        options={members.map((member) => ({
+          value: member.userId,
+          label: member.displayName,
+        }))}
+      />
       <Field id="settlement-amount" label="Importe">
         <TextInput
           id="settlement-amount"
@@ -232,22 +223,17 @@ export function RegisterSettlementForm({
                 {currency.trim().toUpperCase() || 'esta moneda'}.
               </p>
             ) : (
-              <Field id="settlement-personal-account" label="Cuenta personal">
-                <select
-                  id="settlement-personal-account"
-                  className={styles.selectNative}
-                  value={effectivePersonalAccountId}
-                  onChange={(event) => setPersonalAccountId(event.target.value)}
-                  disabled={pending}
-                  required
-                >
-                  {personalAccountOptions.map((row) => (
-                    <option key={row.id} value={row.id}>
-                      {row.name} ({row.currency})
-                    </option>
-                  ))}
-                </select>
-              </Field>
+              <SelectField
+                id="settlement-personal-account"
+                label="Cuenta personal"
+                value={effectivePersonalAccountId}
+                onChange={setPersonalAccountId}
+                disabled={pending}
+                options={personalAccountOptions.map((row) => ({
+                  value: row.id,
+                  label: `${row.name} (${row.currency})`,
+                }))}
+              />
             )
           ) : null}
         </fieldset>

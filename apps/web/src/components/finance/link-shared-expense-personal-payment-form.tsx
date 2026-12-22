@@ -9,7 +9,7 @@ import { linkSharedExpensePersonalPayment } from '@/lib/api/shared-expenses';
 import { activeAccountsMatchingCurrency } from '@/lib/finance/personal-cash-link';
 import { sharedExpenseActionErrorMessage } from '@/lib/finance/shared-expense-messages';
 import { Button } from '@/components/ui/button';
-import { Field } from '@/components/ui/field';
+import { SelectField } from '@/components/ui/select-field';
 import styles from './finance-forms.module.css';
 import ui from '@/components/ui/ui.module.css';
 
@@ -17,12 +17,16 @@ type LinkSharedExpensePersonalPaymentFormProps = {
   spaceId: string;
   expense: SharedExpenseDetail;
   personalAccounts: Account[];
+  hideTitle?: boolean;
+  onSuccess?: () => void;
 };
 
 export function LinkSharedExpensePersonalPaymentForm({
   spaceId,
   expense,
   personalAccounts,
+  hideTitle = false,
+  onSuccess,
 }: LinkSharedExpensePersonalPaymentFormProps) {
   const router = useRouter();
   const options = useMemo(
@@ -48,6 +52,7 @@ export function LinkSharedExpensePersonalPaymentForm({
         expectedVersion: expense.version,
       });
       router.refresh();
+      onSuccess?.();
     } catch (error) {
       if (error instanceof ApiError && error.code === 'VERSION_CONFLICT') {
         router.refresh();
@@ -61,9 +66,11 @@ export function LinkSharedExpensePersonalPaymentForm({
   if (options.length === 0) {
     return (
       <section className={styles.metaBox} aria-labelledby="link-personal-payment-title">
-        <h2 id="link-personal-payment-title" className={styles.sectionTitle}>
-          Vincular pago personal
-        </h2>
+        {hideTitle ? null : (
+          <h2 id="link-personal-payment-title" className={styles.sectionTitle}>
+            Vincular pago personal
+          </h2>
+        )}
         <p className={styles.meta} role="status">
           No tienes cuentas personales activas en {expense.currency}. Crea una en tu espacio
           personal o elige otra moneda al vincular más adelante.
@@ -74,9 +81,11 @@ export function LinkSharedExpensePersonalPaymentForm({
 
   return (
     <section className={styles.metaBox} aria-labelledby="link-personal-payment-title">
-      <h2 id="link-personal-payment-title" className={styles.sectionTitle}>
-        Vincular pago personal
-      </h2>
+      {hideTitle ? null : (
+        <h2 id="link-personal-payment-title" className={styles.sectionTitle}>
+          Vincular pago personal
+        </h2>
+      )}
       <p className={styles.meta}>
         Registra la salida del importe total ({expense.currency}) en tu cuenta personal. Puedes
         hacerlo ahora o más tarde desde aquí.
@@ -87,22 +96,17 @@ export function LinkSharedExpensePersonalPaymentForm({
         </p>
       ) : null}
       <form className={styles.form} onSubmit={handleSubmit} noValidate>
-        <Field id="link-personal-account" label="Cuenta personal">
-          <select
-            id="link-personal-account"
-            className={styles.selectNative}
-            value={personalAccountId}
-            onChange={(event) => setPersonalAccountId(event.target.value)}
-            disabled={pending}
-            required
-          >
-            {options.map((row) => (
-              <option key={row.id} value={row.id}>
-                {row.name} ({row.currency})
-              </option>
-            ))}
-          </select>
-        </Field>
+        <SelectField
+          id="link-personal-account"
+          label="Cuenta personal"
+          value={personalAccountId}
+          onChange={setPersonalAccountId}
+          disabled={pending}
+          options={options.map((row) => ({
+            value: row.id,
+            label: `${row.name} (${row.currency})`,
+          }))}
+        />
         <Button type="submit" disabled={pending}>
           {pending ? 'Vinculando…' : 'Vincular pago personal'}
         </Button>

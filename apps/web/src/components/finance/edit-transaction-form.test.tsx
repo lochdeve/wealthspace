@@ -8,6 +8,8 @@ const refresh = vi.fn();
 
 vi.mock('next/navigation', () => ({
   useRouter: () => ({ refresh }),
+  usePathname: () => '/spaces/space-1/transactions/tx-1',
+  useSearchParams: () => new URLSearchParams(),
 }));
 
 vi.mock('@/lib/api/transactions', () => ({

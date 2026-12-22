@@ -17,6 +17,8 @@ type RecordCashflowFormProps = {
   accountId: string;
   kind: 'INCOME' | 'EXPENSE';
   categories?: Category[];
+  hideTitle?: boolean;
+  onSuccess?: () => void;
 };
 
 export function RecordCashflowForm({
@@ -24,6 +26,8 @@ export function RecordCashflowForm({
   accountId,
   kind,
   categories = [],
+  hideTitle = false,
+  onSuccess,
 }: RecordCashflowFormProps) {
   const router = useRouter();
   const [amount, setAmount] = useState('');
@@ -64,6 +68,7 @@ export function RecordCashflowForm({
       setAmount('');
       setDescription('');
       setCategoryId('');
+      onSuccess?.();
       router.refresh();
     } catch (error) {
       setFormError(financeActionErrorMessage(error));
@@ -74,7 +79,7 @@ export function RecordCashflowForm({
 
   return (
     <form className={styles.form} onSubmit={handleSubmit} noValidate>
-      <h3 className={styles.sectionTitle}>{title}</h3>
+      {hideTitle ? null : <h3 className={styles.sectionTitle}>{title}</h3>}
       {formError ? (
         <p className={ui.alert} role="alert">
           {formError}

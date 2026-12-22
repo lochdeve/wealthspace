@@ -1,7 +1,6 @@
 import Link from 'next/link';
-import { InviteMemberForm } from '@/components/spaces/invite-member-form';
+import { InviteMemberAction, TransferOwnershipAction } from '@/components/spaces/space-admin-actions';
 import { LeaveSpaceButton } from '@/components/spaces/leave-space-button';
-import { TransferOwnershipForm } from '@/components/spaces/transfer-ownership-form';
 import { SpaceInvitationsPanel } from '@/components/spaces/space-invitations-panel';
 import { SpaceMembersPanel } from '@/components/spaces/space-members-panel';
 import { ConsumptionReportSummary } from '@/components/reports/consumption-report-summary';
@@ -18,7 +17,6 @@ import {
   consumptionReportHref,
   individualExpenseHref,
   sharedExpenseHref,
-  spaceBudgetsHref,
 } from '@/lib/finance/routes';
 import { canManageInvitations, membershipRoleLabel, spaceTypeLabel } from '@/lib/spaces/labels';
 import { currentYearMonthInTimezone } from '@/lib/reports/report-month';
@@ -145,10 +143,7 @@ export default async function SpaceDetailPage({ params }: PageProps) {
               className={styles.inlineLink}
               href={consumptionReportHref(spaceId, { year, month })}
             >
-              Ver informe completo
-            </Link>
-            <Link className={styles.inlineLink} href={spaceBudgetsHref(spaceId)}>
-              Presupuestos
+              Consumo y presupuestos
             </Link>
           </p>
         </Card>
@@ -173,14 +168,14 @@ export default async function SpaceDetailPage({ params }: PageProps) {
                   Acceso e invitaciones
                 </h2>
                 <div className={styles.stack}>
-                  <InviteMemberForm spaceId={spaceId} />
+                  <InviteMemberAction spaceId={spaceId} />
                   <SpaceInvitationsPanel spaceId={spaceId} invitations={invitations} />
                 </div>
               </section>
             ) : null}
 
             {space.role === 'OWNER' ? (
-              <TransferOwnershipForm
+              <TransferOwnershipAction
                 spaceId={spaceId}
                 spaceName={space.name}
                 currentUserId={user.id}

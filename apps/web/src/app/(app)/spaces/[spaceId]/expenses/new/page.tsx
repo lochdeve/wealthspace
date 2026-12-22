@@ -9,6 +9,7 @@ import { CreateSharedExpenseForm } from '@/components/finance/create-shared-expe
 import { SyncActiveSpace } from '@/components/spaces/sync-active-space';
 import { sharedExpensesHref } from '@/lib/finance/routes';
 import { BackLink } from '@/components/ui/back-link';
+import { FormModalPage } from '@/components/ui/form-modal-page';
 import styles from '@/app/(app)/app-pages.module.css';
 
 type PageProps = {
@@ -57,16 +58,23 @@ export default async function NewSharedExpensePage({ params }: PageProps) {
           </p>
         </div>
       </header>
-      <CreateSharedExpenseForm
-        spaceId={spaceId}
-        currentUserId={user.id}
-        actorRole={space.role}
-        members={members}
-        accounts={accounts}
-        personalAccounts={personalAccounts}
-        categories={categories}
-        displayCurrency={space.displayCurrency}
-      />
+      <FormModalPage
+        title="Gasto compartido"
+        description="Reparto entre miembros: por defecto a partes iguales con todos los participantes."
+        closeHref={sharedExpensesHref(spaceId)}
+        size="lg"
+      >
+        <CreateSharedExpenseForm
+          spaceId={spaceId}
+          currentUserId={user.id}
+          actorRole={space.role}
+          members={members}
+          accounts={accounts}
+          personalAccounts={personalAccounts}
+          categories={categories}
+          displayCurrency={space.displayCurrency}
+        />
+      </FormModalPage>
     </article>
   );
 }

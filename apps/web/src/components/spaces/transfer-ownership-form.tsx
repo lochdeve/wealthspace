@@ -8,7 +8,7 @@ import { listOwnershipTransferTargets } from '@/lib/spaces/ownership';
 import { membershipActionErrorMessage } from '@/lib/spaces/membership-messages';
 import { membershipRoleLabel } from '@/lib/spaces/labels';
 import { Button } from '@/components/ui/button';
-import { Field } from '@/components/ui/field';
+import { SelectField } from '@/components/ui/select-field';
 import styles from './spaces-forms.module.css';
 import pageStyles from '@/app/(app)/app-pages.module.css';
 import ui from '@/components/ui/ui.module.css';
@@ -18,6 +18,7 @@ type TransferOwnershipFormProps = {
   spaceName: string;
   currentUserId: string;
   members: SpaceMember[];
+  hideTitle?: boolean;
 };
 
 export function TransferOwnershipForm({
@@ -25,6 +26,7 @@ export function TransferOwnershipForm({
   spaceName,
   currentUserId,
   members,
+  hideTitle = false,
 }: TransferOwnershipFormProps) {
   const router = useRouter();
   const targets = useMemo(
@@ -70,9 +72,11 @@ export function TransferOwnershipForm({
   if (targets.length === 0) {
     return (
       <section className={pageStyles.section} aria-labelledby="transfer-ownership-title">
-        <h2 id="transfer-ownership-title" className={pageStyles.sectionHeading}>
-          Ownership del espacio
-        </h2>
+        {hideTitle ? null : (
+          <h2 id="transfer-ownership-title" className={pageStyles.sectionHeading}>
+            Ownership del espacio
+          </h2>
+        )}
         <p className={styles.meta}>
           No hay otra persona activa (administrador o miembro) a quien transferir el ownership.
           Invita a alguien antes de intentar salir como única/o propietaria/o.
@@ -83,9 +87,11 @@ export function TransferOwnershipForm({
 
   return (
     <section className={pageStyles.section} aria-labelledby="transfer-ownership-title">
-      <h2 id="transfer-ownership-title" className={pageStyles.sectionHeading}>
-        Transferir ownership
-      </h2>
+      {hideTitle ? null : (
+        <h2 id="transfer-ownership-title" className={pageStyles.sectionHeading}>
+          Transferir ownership
+        </h2>
+      )}
       <p className={styles.meta}>
         Solo el propietario puede hacerlo. La persona elegida se convierte en propietaria y tú pasas
         a administrador/a.
@@ -101,23 +107,18 @@ export function TransferOwnershipForm({
             {formError}
           </p>
         ) : null}
-        <Field id="transfer-new-owner" label="Nueva propietaria">
-          <select
-            id="transfer-new-owner"
-            className={styles.selectNative}
-            value={newOwnerUserId}
-            onChange={(event) => setNewOwnerUserId(event.target.value)}
-            disabled={pending}
-            required
-          >
-            <option value="">Selecciona…</option>
-            {targets.map((member) => (
-              <option key={member.userId} value={member.userId}>
-                {member.displayName} · {membershipRoleLabel(member.role)}
-              </option>
-            ))}
-          </select>
-        </Field>
+        <SelectField
+          id="transfer-new-owner"
+          label="Nueva propietaria"
+          value={newOwnerUserId}
+          onChange={setNewOwnerUserId}
+          disabled={pending}
+          emptyOption={{ label: 'Selecciona…' }}
+          options={targets.map((member) => ({
+            value: member.userId,
+            label: `${member.displayName} · ${membershipRoleLabel(member.role)}`,
+          }))}
+        />
         <Button type="submit" disabled={pending}>
           {pending ? 'Transfiriendo…' : 'Transferir ownership'}
         </Button>

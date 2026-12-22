@@ -1,12 +1,11 @@
-import Link from 'next/link';
-import { ConsumptionMonthForm } from '@/components/reports/consumption-month-form';
+import { BudgetConsumptionPanel } from '@/components/budgets/budget-consumption-panel';
 import { ConsumptionReportSummary } from '@/components/reports/consumption-report-summary';
 import { SyncActiveSpace } from '@/components/spaces/sync-active-space';
+import { listBudgetsWithCookie } from '@/lib/api/budgets';
 import { listCategoriesWithCookie } from '@/lib/api/categories';
 import { rethrowUnlessSpaceFound } from '@/lib/api/page-errors.server';
 import { getConsumptionReportWithCookie } from '@/lib/api/reports';
 import { getSpaceWithCookie } from '@/lib/api/spaces';
-import { spaceBudgetsHref } from '@/lib/finance/routes';
 import { currentYearMonthInTimezone, parseReportMonthQuery } from '@/lib/reports/report-month';
 import { getSessionCookieHeader, requireUser } from '@/lib/auth/session.server';
 import styles from '@/app/(app)/app-pages.module.css';
@@ -40,24 +39,43 @@ export default async function ConsumptionReportPage({ params, searchParams }: Pa
     listCategoriesWithCookie(spaceId, cookieHeader, 'EXPENSE'),
   ]);
 
+  const budgets = await listBudgetsWithCookie(spaceId, cookieHeader, {
+    periodFrom: report.periodStartLocal,
+    periodTo: report.periodEndLocal,
+  });
+
+  const defaultCurrency = space.displayCurrency ?? 'EUR';
+
   return (
     <section aria-labelledby="consumption-title">
       <SyncActiveSpace spaceId={space.id} />
       <header className={styles.pageHeader}>
         <div>
           <h1 id="consumption-title" className={styles.title}>
-            Informe de consumo
+            Consumo y presupuestos
           </h1>
           <p className={styles.lead}>
-            Mes calendario en tu zona horaria ({user.timezone}).{' '}
-            <Link href={spaceBudgetsHref(spaceId)}>Presupuestos del espacio</Link>.
+            El mes se calcula en tu zona horaria ({user.timezone}). Aquí comparas lo que consumiste
+            con los presupuestos del espacio.
           </p>
         </div>
       </header>
 
-      <ConsumptionMonthForm spaceId={spaceId} year={year} month={month} />
+      <div className={styles.stack}>
+        <ConsumptionReportSummary
+          report={report}
+          categories={categories}
+          spaceId={spaceId}
+        />
 
-      <ConsumptionReportSummary report={report} categories={categories} />
+        <BudgetConsumptionPanel
+          spaceId={spaceId}
+          report={report}
+          budgets={budgets}
+          categories={categories}
+          defaultCurrency={defaultCurrency}
+        />
+      </div>
     </section>
   );
 }

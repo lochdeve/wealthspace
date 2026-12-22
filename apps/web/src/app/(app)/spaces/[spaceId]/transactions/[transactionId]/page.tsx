@@ -5,7 +5,7 @@ import { listCategoriesWithCookie } from '@/lib/api/categories';
 import { getTransactionWithCookie } from '@/lib/api/transactions';
 import { categoryOptionLabel } from '@/lib/finance/category-options';
 import { CrossSpaceSummaryBadge } from '@/components/finance/cross-space-summary-badge';
-import { EditTransactionForm } from '@/components/finance/edit-transaction-form';
+import { EditTransactionAction } from '@/components/finance/edit-transaction-action';
 import { formatMoneyAmount } from '@/lib/finance/format-money';
 import { transactionTypeLabel } from '@/lib/finance/labels';
 import { SyncActiveSpace } from '@/components/spaces/sync-active-space';
@@ -87,7 +87,11 @@ export default async function TransactionDetailPage({ params }: PageProps) {
           ) : null}
         </div>
       </header>
-      <EditTransactionForm spaceId={spaceId} transaction={transaction} categories={categories} />
+      <EditTransactionAction
+        spaceId={spaceId}
+        transaction={transaction}
+        categories={categories}
+      />
     </article>
   );
 }

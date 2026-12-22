@@ -4,7 +4,6 @@ import {
   settlementsHref,
   sharedExpensesHref,
   spaceBalancesHref,
-  spaceBudgetsHref,
 } from '@/lib/finance/routes';
 
 export type SpaceSection = {
@@ -12,6 +11,8 @@ export type SpaceSection = {
   href: string;
   /** Match the pathname exactly (used for the space root "Resumen"). */
   exact?: boolean;
+  /** Highlights when `?tool=` matches (drawer tools that keep the current page visible). */
+  tool?: string;
 };
 
 /**
@@ -23,9 +24,7 @@ export function spaceSections(spaceId: string, type: SpaceType): SpaceSection[] 
     { label: 'Resumen', href: `/spaces/${spaceId}`, exact: true },
     { label: 'Cuentas', href: `/spaces/${spaceId}/accounts` },
     { label: 'Movimientos', href: `/spaces/${spaceId}/transactions` },
-    { label: 'Categorías', href: `/spaces/${spaceId}/categories` },
-    { label: 'Presupuestos', href: spaceBudgetsHref(spaceId) },
-    { label: 'Consumo', href: consumptionReportHref(spaceId) },
+    { label: 'Consumo y presupuestos', href: consumptionReportHref(spaceId) },
   ];
 
   if (type === 'SHARED') {

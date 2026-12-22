@@ -94,7 +94,7 @@ Disponible en `main` (Fase 5 API). Membresía **ACTIVE** en el espacio (mismo gu
 | Listar  | GET    | `/spaces/:spaceId/categories` | Query `type=INCOME` \| `EXPENSE` |
 | Crear   | POST   | `/spaces/:spaceId/categories` | `name`, `type`, `parentId?`      |
 
-**UI:** `/spaces/:id/categories` (list + crear); selector opcional en ingreso/gasto.
+**UI:** drawer `?tool=categories` (list + crear); enlaces desde selectores de categoría y presupuestos. Sin ruta `/categories`.
 
 ### Transacciones
 

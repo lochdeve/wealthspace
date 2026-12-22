@@ -1,4 +1,4 @@
-import type { TransactionType } from '@/lib/api/finance-types';
+import type { CategoryType, TransactionType } from '@/lib/api/finance-types';
 import { toQueryString } from '@/lib/api/query';
 
 export function spaceTransactionsHref(
@@ -67,8 +67,27 @@ export function contributeToAccountHref(spaceId: string, accountId: string): str
   return `/spaces/${spaceId}/accounts/${accountId}/contribute`;
 }
 
-export function spaceBudgetsHref(spaceId: string): string {
-  return `/spaces/${spaceId}/budgets`;
+export function spaceBudgetsHref(
+  spaceId: string,
+  query?: { year?: number; month?: number },
+): string {
+  return consumptionReportHref(spaceId, query);
+}
+
+/** Opens the categories modal on the given space route (no dedicated /categories page). */
+export function spaceCategoriesToolHref(
+  spaceId: string,
+  pathnameBase?: string,
+  options?: { categoryType?: CategoryType },
+): string {
+  const fallback = `/spaces/${spaceId}/accounts`;
+  const raw = pathnameBase ?? fallback;
+  const path = raw.split('?')[0] ?? fallback;
+  const safePath = path.startsWith(`/spaces/${spaceId}`) ? path : fallback;
+  return `${safePath}${toQueryString({
+    tool: 'categories',
+    categoryType: options?.categoryType,
+  })}`;
 }
 
 export function consumptionReportHref(

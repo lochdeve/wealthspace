@@ -14,9 +14,10 @@ import ui from '@/components/ui/ui.module.css';
 
 type EditProfileFormProps = {
   initial: Pick<UserProfile, 'displayName' | 'timezone' | 'email'>;
+  onSuccess?: () => void;
 };
 
-export function EditProfileForm({ initial }: EditProfileFormProps) {
+export function EditProfileForm({ initial, onSuccess }: EditProfileFormProps) {
   const router = useRouter();
   const [displayName, setDisplayName] = useState(initial.displayName);
   const [timezone, setTimezone] = useState(initial.timezone);
@@ -49,6 +50,7 @@ export function EditProfileForm({ initial }: EditProfileFormProps) {
       });
       setSaved(true);
       router.refresh();
+      onSuccess?.();
     } catch (error) {
       setFormError(profileActionErrorMessage(error));
     } finally {

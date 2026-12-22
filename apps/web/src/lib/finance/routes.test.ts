@@ -8,6 +8,7 @@ import {
   sharedExpensesHref,
   spaceBalancesHref,
   spaceBudgetsHref,
+  spaceCategoriesToolHref,
   spaceTransactionsHref,
 } from './routes';
 
@@ -47,6 +48,28 @@ describe('sharedExpenseDetailHref', () => {
   });
 });
 
+describe('spaceCategoriesToolHref', () => {
+  it('opens the drawer on the current path', () => {
+    expect(spaceCategoriesToolHref('space-1', '/spaces/space-1/transactions')).toBe(
+      '/spaces/space-1/transactions?tool=categories',
+    );
+  });
+
+  it('falls back when pathname is outside the space', () => {
+    expect(spaceCategoriesToolHref('space-1', '/dashboard')).toBe(
+      '/spaces/space-1/accounts?tool=categories',
+    );
+  });
+
+  it('can preselect category type for the drawer form', () => {
+    expect(
+      spaceCategoriesToolHref('space-1', '/spaces/space-1/accounts/acc-1', {
+        categoryType: 'INCOME',
+      }),
+    ).toBe('/spaces/space-1/accounts/acc-1?tool=categories&categoryType=INCOME');
+  });
+});
+
 describe('spaceTransactionsHref', () => {
   it('filters by account', () => {
     expect(spaceTransactionsHref('space-1', { accountId: 'acc-9' })).toBe(
@@ -68,8 +91,14 @@ describe('settlementsHref', () => {
 });
 
 describe('spaceBudgetsHref', () => {
-  it('points to budgets page', () => {
-    expect(spaceBudgetsHref('space-1')).toBe('/spaces/space-1/budgets');
+  it('aliases the consumption report page', () => {
+    expect(spaceBudgetsHref('space-1')).toBe('/spaces/space-1/reports/consumption');
+  });
+
+  it('forwards year and month query', () => {
+    expect(spaceBudgetsHref('space-1', { year: 2026, month: 3 })).toBe(
+      '/spaces/space-1/reports/consumption?year=2026&month=3',
+    );
   });
 });
 

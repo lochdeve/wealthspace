@@ -1,4 +1,3 @@
-import Link from 'next/link';
 import { redirect } from 'next/navigation';
 import { getSessionCookieHeader, getCurrentUser, requireUser } from '@/lib/auth/session.server';
 import { rethrowUnlessSpaceFound } from '@/lib/api/page-errors.server';
@@ -10,11 +9,9 @@ import {
   getSharedExpenseWithCookie,
   listSharedExpenseRevisionsWithCookie,
 } from '@/lib/api/shared-expenses';
-import { CreateSharedExpenseForm } from '@/components/finance/create-shared-expense-form';
+import { SharedExpenseDetailActions } from '@/components/finance/shared-expense-detail-actions';
 import { SharedExpenseDetailPanel } from '@/components/finance/shared-expense-detail-panel';
 import { SharedExpenseRevisionsPanel } from '@/components/finance/shared-expense-revisions-panel';
-import { LinkSharedExpensePersonalPaymentForm } from '@/components/finance/link-shared-expense-personal-payment-form';
-import { VoidSharedExpenseForm } from '@/components/finance/void-shared-expense-form';
 import { canLinkPersonalPaymentAsPayer } from '@/lib/finance/personal-cash-link';
 import { canMutateSharedExpense } from '@/lib/finance/shared-expense-permissions';
 import { sharedExpensesHref } from '@/lib/finance/routes';
@@ -85,13 +82,22 @@ export default async function SharedExpenseDetailPage({ params }: PageProps) {
           </h1>
           <p className={styles.lead}>{space.name}</p>
         </div>
-        {canMutate && !expense.voidedAt ? (
-          <div className={styles.headerActions}>
-            <Link className={styles.inlineLink} href="#edit-shared-expense">
-              Editar
-            </Link>
-          </div>
-        ) : null}
+        <div className={styles.headerActions}>
+          <SharedExpenseDetailActions
+            spaceId={spaceId}
+            expenseId={expenseId}
+            expense={expense}
+            currentUserId={user.id}
+            actorRole={space.role}
+            members={members}
+            accounts={accounts}
+            personalAccounts={personalAccounts}
+            categories={categories}
+            displayCurrency={space.displayCurrency}
+            canMutate={canMutate}
+            showLinkPersonalPayment={showLinkPersonalPayment}
+          />
+        </div>
       </header>
       <SharedExpenseDetailPanel
         expense={expense}
@@ -99,38 +105,6 @@ export default async function SharedExpenseDetailPage({ params }: PageProps) {
         members={members}
         accounts={accounts}
       />
-      {showLinkPersonalPayment ? (
-        <LinkSharedExpensePersonalPaymentForm
-          spaceId={spaceId}
-          expense={expense}
-          personalAccounts={personalAccounts}
-        />
-      ) : null}
-      {canMutate && !expense.voidedAt ? (
-        <>
-          <section className={styles.section} aria-labelledby="edit-shared-expense-heading">
-            <h2 id="edit-shared-expense-heading" className={styles.sectionHeading}>
-              Editar gasto compartido
-            </h2>
-            <CreateSharedExpenseForm
-              spaceId={spaceId}
-              currentUserId={user.id}
-              actorRole={space.role}
-              members={members}
-              accounts={accounts}
-              personalAccounts={personalAccounts}
-              categories={categories}
-              displayCurrency={space.displayCurrency}
-              edit={{ expenseId, expense }}
-            />
-          </section>
-          <VoidSharedExpenseForm
-            spaceId={spaceId}
-            expenseId={expenseId}
-            expectedVersion={expense.version}
-          />
-        </>
-      ) : null}
       <SharedExpenseRevisionsPanel revisions={revisions} members={members} />
     </article>
   );

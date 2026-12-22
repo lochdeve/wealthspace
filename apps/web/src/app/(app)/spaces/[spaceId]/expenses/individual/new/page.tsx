@@ -8,6 +8,7 @@ import { getSpaceWithCookie } from '@/lib/api/spaces';
 import { RecordIndividualExpenseForm } from '@/components/finance/record-individual-expense-form';
 import { SyncActiveSpace } from '@/components/spaces/sync-active-space';
 import { BackLink } from '@/components/ui/back-link';
+import { FormModalPage } from '@/components/ui/form-modal-page';
 import styles from '@/app/(app)/app-pages.module.css';
 
 type PageProps = {
@@ -57,16 +58,23 @@ export default async function NewIndividualExpensePage({ params, searchParams }:
           </p>
         </div>
       </header>
-      <RecordIndividualExpenseForm
-        spaceId={spaceId}
-        currentUserId={user.id}
-        actorRole={space.role}
-        members={members}
-        accounts={accounts}
-        categories={categories}
-        displayCurrency={space.displayCurrency}
-        defaultAccountId={accountId}
-      />
+      <FormModalPage
+        title="Gasto individual"
+        description="Se imputa a una sola persona del espacio: no se reparte ni genera deudas."
+        closeHref={`/spaces/${spaceId}/transactions`}
+        size="lg"
+      >
+        <RecordIndividualExpenseForm
+          spaceId={spaceId}
+          currentUserId={user.id}
+          actorRole={space.role}
+          members={members}
+          accounts={accounts}
+          categories={categories}
+          displayCurrency={space.displayCurrency}
+          defaultAccountId={accountId}
+        />
+      </FormModalPage>
     </article>
   );
 }

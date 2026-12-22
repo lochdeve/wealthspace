@@ -1,17 +1,18 @@
 .shell {
-  min-height: 100svh;
   display: flex;
   flex-direction: column;
+  height: 100svh;
+  max-height: 100svh;
+  overflow: hidden;
   background: var(--ws-surface);
   font-family: var(--font-geist-sans);
 }
 
 .header {
-  position: sticky;
-  top: 0;
+  flex: none;
   z-index: 20;
   padding: var(--ws-space-3) var(--ws-space-5);
-  background: color-mix(in srgb, var(--ws-surface-elevated) 88%, transparent);
+  background: color-mix(in srgb, var(--ws-surface-elevated) 96%, transparent);
   backdrop-filter: saturate(140%) blur(8px);
   border-bottom: 1px solid var(--ws-border);
 }
@@ -74,8 +75,16 @@
   display: none;
 }
 
+.scrollRegion {
+  flex: 1 1 auto;
+  min-height: 0;
+  width: 100%;
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior-y: contain;
+}
+
 .main {
-  flex: 1;
   width: 100%;
   max-width: 64rem;
   margin: 0 auto;

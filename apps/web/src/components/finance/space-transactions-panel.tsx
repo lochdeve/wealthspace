@@ -3,7 +3,10 @@ import type { Account, FinancialTransaction, TransactionType } from '@/lib/api/f
 import type { SpaceMember } from '@/lib/api/space-types';
 import { formatMoneyAmount } from '@/lib/finance/format-money';
 import { transactionTypeLabel } from '@/lib/finance/labels';
+import { spaceTransactionsHref } from '@/lib/finance/routes';
 import { CrossSpaceSummaryBadge } from '@/components/finance/cross-space-summary-badge';
+import { TransactionAccountFilter } from '@/components/finance/transaction-account-filter';
+import { EmptyState } from '@/components/ui/empty-state';
 import { transactionContextLine } from '@/lib/finance/transaction-summary';
 import styles from './finance-forms.module.css';
 
@@ -12,7 +15,6 @@ type SpaceTransactionsPanelProps = {
   transactions: FinancialTransaction[];
   activeType?: TransactionType;
   accountId?: string;
-  accountFilterLabel?: string | null;
   accounts?: Account[];
   members?: SpaceMember[];
 };
@@ -25,21 +27,11 @@ const TYPE_FILTERS: { value: TransactionType | ''; label: string }[] = [
   { value: 'OPENING_BALANCE', label: 'Saldos iniciales' },
 ];
 
-function transactionsHref(
+function filterHref(
   spaceId: string,
-  options: { type?: TransactionType | ''; accountId?: string } = {},
+  options: { type?: TransactionType; accountId?: string } = {},
 ): string {
-  const params = new URLSearchParams();
-  if (options.type) {
-    params.set('type', options.type);
-  }
-  if (options.accountId) {
-    params.set('accountId', options.accountId);
-  }
-  const query = params.toString();
-  return query
-    ? `/spaces/${spaceId}/transactions?${query}`
-    : `/spaces/${spaceId}/transactions`;
+  return spaceTransactionsHref(spaceId, options);
 }
 
 export function SpaceTransactionsPanel({
@@ -47,13 +39,14 @@ export function SpaceTransactionsPanel({
   transactions,
   activeType,
   accountId,
-  accountFilterLabel,
   accounts = [],
   members = [],
 }: SpaceTransactionsPanelProps) {
   const accountName = (id: string) => accounts.find((row) => row.id === id)?.name ?? 'Cuenta';
   const memberName = (userId: string) =>
     members.find((row) => row.userId === userId)?.displayName ?? 'Miembro';
+  const hasActiveAccounts = accounts.some((row) => !row.archivedAt);
+  const hasFilters = Boolean(activeType || accountId);
 
   return (
     <section aria-labelledby="space-transactions-title">
@@ -61,13 +54,13 @@ export function SpaceTransactionsPanel({
         Movimientos
       </h2>
 
-      <div className={styles.filterBar}>
-        <div className={styles.filterGroup}>
-          <span className={styles.filterLabel} id="tx-type-filter-label">
+      <div className={styles.txFilters}>
+        <div className={styles.txFilterRow}>
+          <p className={styles.txFilterLegend} id="tx-type-filter-label">
             Tipo
-          </span>
+          </p>
           <nav
-            className={styles.filterTrack}
+            className={styles.txFilterChips}
             aria-labelledby="tx-type-filter-label"
             aria-label="Filtrar por tipo"
           >
@@ -76,11 +69,11 @@ export function SpaceTransactionsPanel({
               return (
                 <Link
                   key={filter.label}
-                  href={transactionsHref(spaceId, {
-                    type: filter.value,
+                  href={filterHref(spaceId, {
+                    type: filter.value || undefined,
                     accountId,
                   })}
-                  className={isActive ? styles.filterChipActive : styles.filterChip}
+                  className={isActive ? styles.txFilterChipActive : styles.txFilterChip}
                   aria-current={isActive ? 'page' : undefined}
                 >
                   {filter.label}
@@ -90,27 +83,37 @@ export function SpaceTransactionsPanel({
           </nav>
         </div>
 
-        {accountId && accountFilterLabel ? (
-          <div className={styles.filterGroup} aria-label="Filtro de cuenta">
-            <span className={styles.filterLabel}>Cuenta</span>
-            <span className={styles.filterTrack}>
-              <span className={styles.filterChipActive}>
-                {accountFilterLabel}
-                <Link
-                  href={transactionsHref(spaceId, { type: activeType })}
-                  className={styles.filterChipClear}
-                  aria-label={`Quitar filtro de cuenta ${accountFilterLabel}`}
-                >
-                  ×
-                </Link>
-              </span>
-            </span>
+        {hasActiveAccounts ? (
+          <div className={styles.txFilterRow}>
+            <p className={styles.txFilterLegend} id="tx-account-filter-label">
+              Cuenta
+            </p>
+            <TransactionAccountFilter
+              spaceId={spaceId}
+              accounts={accounts}
+              activeType={activeType}
+              accountId={accountId}
+            />
           </div>
         ) : null}
       </div>
 
       {transactions.length === 0 ? (
-        <p className={styles.meta}>No hay movimientos con este filtro.</p>
+        <EmptyState
+          title="No hay movimientos"
+          description={
+            hasFilters
+              ? 'Prueba otro tipo o cuenta, o quita los filtros para ver todo el historial.'
+              : 'Cuando registres ingresos, gastos o transferencias, aparecerán aquí.'
+          }
+          actions={
+            hasFilters ? (
+              <Link className={styles.itemLink} href={filterHref(spaceId)}>
+                Quitar filtros
+              </Link>
+            ) : null
+          }
+        />
       ) : (
         <ul className={styles.list}>
           {transactions.map((tx) => {

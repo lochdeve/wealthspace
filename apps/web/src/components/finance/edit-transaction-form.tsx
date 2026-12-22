@@ -17,6 +17,8 @@ type EditTransactionFormProps = {
   spaceId: string;
   transaction: FinancialTransaction;
   categories: Category[];
+  hideTitle?: boolean;
+  onSuccess?: () => void;
 };
 
 function toDatetimeLocalValue(iso: string): string {
@@ -38,6 +40,8 @@ function categoryTypeForTransaction(type: FinancialTransaction['type']): Categor
 export function EditTransactionForm({
   spaceId,
   transaction,
+  hideTitle = false,
+  onSuccess,
   categories,
 }: EditTransactionFormProps) {
   const router = useRouter();
@@ -83,6 +87,7 @@ export function EditTransactionForm({
       });
       setSavedNotice(true);
       router.refresh();
+      onSuccess?.();
     } catch (error) {
       if (error instanceof ApiError && error.code === 'VERSION_CONFLICT') {
         router.refresh();
@@ -95,7 +100,7 @@ export function EditTransactionForm({
 
   return (
     <form className={styles.form} onSubmit={handleSubmit} noValidate>
-      <h2 className={styles.sectionTitle}>Editar movimiento</h2>
+      {hideTitle ? null : <h2 className={styles.sectionTitle}>Editar movimiento</h2>}
       {savedNotice ? (
         <p className={ui.alertSuccess} role="status">
           Cambios guardados.

@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react';
+import { Suspense } from 'react';
 import Link from 'next/link';
 import { ProfileMenu } from '@/components/auth/profile-menu';
 import { SpaceSwitcher } from '@/components/spaces/space-switcher';
@@ -38,7 +39,9 @@ export default async function AppLayout({ children }: { children: ReactNode }) {
             <span className={styles.brandName}>Wealthspace</span>
           </Link>
           <div className={styles.topBarNav}>
-            <SpaceContextNav spaces={navSpaces} activeSpaceId={activeSpaceId} />
+            <Suspense fallback={null}>
+              <SpaceContextNav spaces={navSpaces} activeSpaceId={activeSpaceId} />
+            </Suspense>
           </div>
           <div className={styles.topBarRight}>
             <SpaceSwitcher spaces={navSpaces} activeSpaceId={activeSpaceId} />
@@ -46,9 +49,11 @@ export default async function AppLayout({ children }: { children: ReactNode }) {
           </div>
         </div>
       </header>
-      <main className={styles.main} id="main-content">
-        {children}
-      </main>
+      <div className={styles.scrollRegion} id="app-scroll-root">
+        <main className={styles.main} id="main-content" tabIndex={-1}>
+          {children}
+        </main>
+      </div>
     </div>
   );
 }

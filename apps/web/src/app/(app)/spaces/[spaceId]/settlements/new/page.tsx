@@ -8,6 +8,7 @@ import { RegisterSettlementForm } from '@/components/finance/register-settlement
 import { settlementsHref } from '@/lib/finance/routes';
 import { SyncActiveSpace } from '@/components/spaces/sync-active-space';
 import { BackLink } from '@/components/ui/back-link';
+import { FormModalPage } from '@/components/ui/form-modal-page';
 import styles from '@/app/(app)/app-pages.module.css';
 
 type PageProps = {
@@ -60,17 +61,24 @@ export default async function NewSettlementPage({ params, searchParams }: PagePr
           </p>
         </div>
       </header>
-      <RegisterSettlementForm
-        spaceId={spaceId}
-        currentUserId={user.id}
-        actorRole={space.role}
-        members={members}
-        personalAccounts={personalAccounts}
-        defaultFromUserId={query.fromUserId}
-        defaultToUserId={query.toUserId}
-        defaultAmount={query.amount}
-        defaultCurrency={query.currency ?? space.displayCurrency ?? 'EUR'}
-      />
+      <FormModalPage
+        title="Registrar pago"
+        description="Liquidación entre miembros. Wealthspace no realiza ni verifica pagos."
+        closeHref={settlementsHref(spaceId)}
+        size="lg"
+      >
+        <RegisterSettlementForm
+          spaceId={spaceId}
+          currentUserId={user.id}
+          actorRole={space.role}
+          members={members}
+          personalAccounts={personalAccounts}
+          defaultFromUserId={query.fromUserId}
+          defaultToUserId={query.toUserId}
+          defaultAmount={query.amount}
+          defaultCurrency={query.currency ?? space.displayCurrency ?? 'EUR'}
+        />
+      </FormModalPage>
     </article>
   );
 }

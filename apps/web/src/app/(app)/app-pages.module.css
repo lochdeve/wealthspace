@@ -188,6 +188,27 @@
   margin: 0 0 var(--ws-space-4);
 }
 
+.sectionToolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--ws-space-3);
+  margin-bottom: var(--ws-space-4);
+}
+
+.sectionToolbar .sectionHeading {
+  margin: 0;
+}
+
+.sectionToolbarActions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--ws-space-2);
+}
+
 .stack {
   display: flex;
   flex-direction: column;
@@ -219,6 +240,28 @@
   color: var(--ws-text-secondary);
 }
 
+/*
+ * Page layout tiers (use one per route):
+ * - Default: full content width inside main (cuentas, movimientos, resumen).
+ * - narrowContentPage: centered column for short settings-like pages (ajustes, presupuestos).
+ * - Space tools (?tool=…): drawer over the current page (categorías); no dedicated page layout.
+ */
+.narrowContentPage {
+  width: 100%;
+  max-width: 28rem;
+  margin-left: auto;
+  margin-right: auto;
+}
+
+.narrowContentPage .pageHeader {
+  text-align: center;
+  justify-content: center;
+}
+
+.narrowContentPage .sectionHeading {
+  text-align: center;
+}
+
 /* Single short form pages: center header + form in the viewport. */
 .centeredFormPage {
   display: flex;
@@ -245,4 +288,53 @@
   width: 100%;
   max-width: 28rem;
   margin-bottom: var(--ws-space-3);
+}
+
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.tableWrap {
+  width: 100%;
+  overflow-x: auto;
+  margin-top: var(--ws-space-4);
+}
+
+.dataTable {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--ws-text-sm);
+}
+
+.dataTable th,
+.dataTable td {
+  padding: var(--ws-space-3) var(--ws-space-2);
+  border-bottom: 1px solid var(--ws-border);
+  text-align: left;
+  vertical-align: top;
+}
+
+.dataTable thead th {
+  font-weight: var(--ws-weight-semibold);
+  color: var(--ws-text-secondary);
+  font-size: var(--ws-text-xs);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.dataTable tbody th {
+  font-weight: var(--ws-weight-medium);
+}
+
+.tableMeta {
+  color: var(--ws-text-secondary);
+  font-size: var(--ws-text-xs);
 }

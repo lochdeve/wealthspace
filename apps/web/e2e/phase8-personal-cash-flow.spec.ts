@@ -37,11 +37,10 @@ test.describe('Phase 8: P-02 and P-07 personal cash links', () => {
     await page.goto(`/spaces/${ctx.spaceId}/expenses/new`);
     await page.locator('#shared-description').fill('E2E gasto con cuenta personal');
     await page.locator('#shared-amount').fill('100');
-    const personalAccountOption = page.locator(
-      `#shared-personal-account option[value="${ctx.owner.personalAccountId}"]`,
-    );
-    await expect(personalAccountOption).toHaveCount(1, { timeout: 15_000 });
-    await page.locator('#shared-personal-account').selectOption(ctx.owner.personalAccountId);
+    await page
+      .getByRole('button', { name: /Pagado desde mi cuenta \(opcional\):/i })
+      .click({ timeout: 15_000 });
+    await page.getByRole('option', { name: /E2E Wallet/i }).click({ timeout: 15_000 });
     await page.getByRole('button', { name: 'Registrar gasto compartido' }).click();
     await expect(page).toHaveURL(new RegExp(`/spaces/${ctx.spaceId}/expenses/[\\w-]+$`), {
       timeout: 15_000,

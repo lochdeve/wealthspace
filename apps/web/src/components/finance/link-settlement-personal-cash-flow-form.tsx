@@ -17,7 +17,7 @@ import {
 import { formatMoneyAmount } from '@/lib/finance/format-money';
 import { settlementActionErrorMessage } from '@/lib/finance/settlement-messages';
 import { Button } from '@/components/ui/button';
-import { Field } from '@/components/ui/field';
+import { SelectField } from '@/components/ui/select-field';
 import styles from './finance-forms.module.css';
 import ui from '@/components/ui/ui.module.css';
 
@@ -28,6 +28,7 @@ type LinkSettlementPersonalCashFlowFormProps = {
   currentUserId: string;
   counterpartyName: string;
   variant?: 'banner' | 'inline';
+  onSuccess?: () => void;
 };
 
 export function LinkSettlementPersonalCashFlowForm({
@@ -37,6 +38,7 @@ export function LinkSettlementPersonalCashFlowForm({
   currentUserId,
   counterpartyName,
   variant = 'inline',
+  onSuccess,
 }: LinkSettlementPersonalCashFlowFormProps) {
   const router = useRouter();
   const side = settlement.myPersonalCashLink?.side ?? 'to';
@@ -69,6 +71,7 @@ export function LinkSettlementPersonalCashFlowForm({
       });
       writeLastPersonalAccountId(currentUserId, effectiveAccountId);
       router.refresh();
+      onSuccess?.();
     } catch (error) {
       if (error instanceof ApiError && error.code === 'VERSION_CONFLICT') {
         router.refresh();
@@ -102,22 +105,17 @@ export function LinkSettlementPersonalCashFlowForm({
         </p>
       ) : null}
       <form className={styles.inlineActions} onSubmit={handleSubmit} noValidate>
-        <Field id={`link-settlement-account-${settlement.id}`} label="Cuenta personal">
-          <select
-            id={`link-settlement-account-${settlement.id}`}
-            className={styles.selectNative}
-            value={effectiveAccountId}
-            onChange={(event) => setAccountId(event.target.value)}
-            disabled={pending}
-            required
-          >
-            {options.map((row) => (
-              <option key={row.id} value={row.id}>
-                {row.name} ({row.currency})
-              </option>
-            ))}
-          </select>
-        </Field>
+        <SelectField
+          id={`link-settlement-account-${settlement.id}`}
+          label="Cuenta personal"
+          value={effectiveAccountId}
+          onChange={setAccountId}
+          disabled={pending}
+          options={options.map((row) => ({
+            value: row.id,
+            label: `${row.name} (${row.currency})`,
+          }))}
+        />
         <Button type="submit" disabled={pending}>
           {pending ? 'Anotando…' : 'Anotar en mi cuenta'}
         </Button>
