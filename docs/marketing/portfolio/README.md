@@ -12,8 +12,9 @@ Imágenes pensadas para un carrusel / scroll del portfolio **sin que el visitant
 | `../screenshots/04-espacio-compartido-resumen.png` | Resumen del espacio compartido | Caso de uso hogar/pareja |
 | `../screenshots/05-gastos-compartidos.png` | Listado de gastos compartidos | Core del producto |
 | `../screenshots/06-saldos.png` | Quién debe a quién | Diferenciador frente a apps genéricas |
-| `../screenshots/07-consumo-presupuestos.png` | Consumo + presupuestos (vista centrada en la tarjeta de presupuesto) | Finanzas personales con topes y barra de progreso |
-| `../screenshots/08-cuentas.png` | Cuentas del espacio | Estructura por espacios |
+| `../screenshots/07-consumo-presupuestos.png` | Informe consumo y presupuestos (vista inicial, sin scroll) | Título de la ruta, navegación y bloque «Consumo del mes» |
+| `../screenshots/08-consumo-presupuestos-presupuesto.png` | Misma ruta con scroll a la tarjeta de presupuesto | Barra de progreso, tope y disponible |
+| `../screenshots/09-cuentas.png` | Cuentas del espacio | Estructura por espacios |
 
 Los datos de demo usan nombres ficticios (Ana, Carlos, «Piso compartido», «Cena del viernes»). No incluir capturas de **Ajustes** ni correos reales.
 

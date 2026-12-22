@@ -53,11 +53,14 @@ test.describe('Portfolio marketing screenshots', () => {
     await expect(page.locator('#balances-page-title')).toBeVisible();
     await shot(page, '06-saldos.png');
 
-    await page.goto(
-      `/spaces/${seed.owner.personalSpaceId}/reports/consumption?year=${seed.year}&month=${seed.month}`,
-    );
-    await expect(page.getByRole('heading', { name: 'Consumo y presupuestos' })).toBeVisible();
-    await expect(page.getByRole('heading', { name: 'Presupuestos vs consumo' })).toBeVisible();
+    const consumptionPath = `/spaces/${seed.owner.personalSpaceId}/reports/consumption?year=${seed.year}&month=${seed.month}`;
+    await page.goto(consumptionPath);
+    await expect(page.getByRole('heading', { name: 'Consumo y presupuestos', level: 1 })).toBeVisible();
+    await page.evaluate(() => window.scrollTo(0, 0));
+    await expect(page.getByRole('heading', { name: 'Consumo del mes' })).toBeInViewport();
+    await expect(page.getByRole('navigation').getByRole('link', { name: 'Consumo y presupuestos' })).toBeVisible();
+    await shot(page, '07-consumo-presupuestos.png');
+
     const budgetRow = page.locator('article').filter({
       has: page.getByRole('heading', { name: 'Comida del mes', level: 3 }),
     });
@@ -68,10 +71,10 @@ test.describe('Portfolio marketing screenshots', () => {
     const budgetMeter = budgetRow.getByRole('meter');
     await expect(budgetMeter).toBeInViewport();
     await expect(budgetRow.getByText('Disponible')).toBeInViewport();
-    await shot(page, '07-consumo-presupuestos.png');
+    await shot(page, '08-consumo-presupuestos-presupuesto.png');
 
     await page.goto(`/spaces/${seed.owner.personalSpaceId}/accounts`);
     await expect(page.getByRole('heading', { name: /Cuentas/i })).toBeVisible();
-    await shot(page, '08-cuentas.png');
+    await shot(page, '09-cuentas.png');
   });
 });
