@@ -58,10 +58,16 @@ test.describe('Portfolio marketing screenshots', () => {
     );
     await expect(page.getByRole('heading', { name: 'Consumo y presupuestos' })).toBeVisible();
     await expect(page.getByRole('heading', { name: 'Presupuestos vs consumo' })).toBeVisible();
-    const budgetCard = page.getByRole('heading', { name: 'Comida del mes', level: 3 });
-    await expect(budgetCard).toBeVisible({ timeout: 15_000 });
-    await budgetCard.scrollIntoViewIfNeeded();
-    await expect(budgetCard).toBeInViewport();
+    const budgetRow = page.locator('article').filter({
+      has: page.getByRole('heading', { name: 'Comida del mes', level: 3 }),
+    });
+    await expect(budgetRow).toBeVisible({ timeout: 15_000 });
+    await budgetRow.evaluate((node) => {
+      node.scrollIntoView({ block: 'center', inline: 'nearest' });
+    });
+    const budgetMeter = budgetRow.getByRole('meter');
+    await expect(budgetMeter).toBeInViewport();
+    await expect(budgetRow.getByText('Disponible')).toBeInViewport();
     await shot(page, '07-consumo-presupuestos.png');
 
     await page.goto(`/spaces/${seed.owner.personalSpaceId}/accounts`);
